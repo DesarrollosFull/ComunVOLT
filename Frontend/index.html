@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFV Cliente · Fundelec</title>
+<link rel="preload" as="image" href="assets/fondo-login.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/logo-fundelec.png" fetchpriority="high">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ PORTAL ============ -->
+<div id="portal" class="auth-screen">
+    <div class="auth-art">
+        <div class="auth-art-bg">
+            <img class="auth-art-img" src="assets/fondo-login.jpg" alt="Paneles solares al atardecer" loading="eager" decoding="sync" fetchpriority="high">
+        </div>
+        <div class="auth-art-inner">
+            <div class="auth-id">
+                <img class="auth-id-logo" src="assets/logo-fundelec.png" alt="Fundelec · Fundación para el Desarrollo del Servicio Eléctrico" loading="eager" decoding="sync" fetchpriority="high">
+            </div>
+            <h1>SFV Cliente</h1>
+            <p>Tu energía, calculada con criterio técnico. Levantamiento de cargas y dimensionamiento fotovoltaico en un solo panel.</p>
+            <ul class="auth-list">
+                <li>Cálculo automático de kWh diario y mensual</li>
+                <li>Catálogo guiado de equipos del inmueble</li>
+                <li>Envío directo al equipo técnico de Fundelec</li>
+            </ul>
+            <span class="auth-version">v40.0 · Fundelec</span>
+        </div>
+    </div>
+
+    <div class="auth-form-side">
+        <div class="auth-box">
+            <p class="eyebrow">Acceso</p>
+            <h2 class="portal-title anim-letras">¿Conoces nuestra plataforma y para qué sirve?</h2>
+            <p class="muted portal-sub anim-letras">Deja de adivinar cuánta energía necesitas. Mide tus equipos, obtén tu sistema solar y recibe respuesta técnica con un folio real de Fundelec. Gratis y sin crear cuenta.</p>
+
+            <ul class="portal-sum">
+                <li class="ps-line">Mide el consumo real de tu casa o negocio</li>
+                <li class="ps-line">Calcula paneles, baterías e inversor en segundos</li>
+                <li class="ps-line">Recibe el estado de tu caso por folio</li>
+            </ul>
+
+            <button type="button" class="portal-btn primary" onclick="entrarCliente()">
+                <span class="pb-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+                </span>
+                <span class="pb-txt"><strong>Ingresar mi proyecto</strong><em>Sin registro · empieza de una vez</em></span>
+                <svg class="pb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+
+            <button type="button" class="portal-btn" onclick="abrirLoginAdmin()">
+                <span class="pb-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6.5V12c0 4.6 3.2 8.2 8 9 4.8-.8 8-4.4 8-9V6.5Z"/><path d="M9.5 12l1.8 1.8 3.4-3.4"/></svg>
+                </span>
+                <span class="pb-txt"><strong>Acceso administrativo</strong><em>Solo personal autorizado</em></span>
+                <svg class="pb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+
+            <button type="button" class="link-estado" onclick="abrirConsulta()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+                Ya envié un proyecto · consultar estado
+            </button>
+
+            <p class="auth-note">Tus datos viajan cifrados y llegan al panel técnico de Fundelec.</p>
+
+            <div class="auth-social">
+                <span>Síguenos</span>
+                <div class="social-row">
+                    <a class="soc wa" href="https://wa.me/584166153881" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.09 3.19 5.06 4.47.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.02a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.35c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.2-8.24 8.2z"/></svg>
+                    </a>
+                    <a class="soc fb" href="https://www.facebook.com/fundelecvzla" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>
+                    </a>
+                    <a class="soc ig" href="https://www.instagram.com/fundelecvzla/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 3.29A6.55 6.55 0 1 0 12 18.55 6.55 6.55 0 0 0 12 5.45zm0 10.81a4.26 4.26 0 1 1 0-8.52 4.26 4.26 0 0 1 0 8.52zm8.34-11.07a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0z"/></svg>
+                    </a>
+                    <a class="soc tt" href="https://www.tiktok.com/@fundelec_vzla" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A5.6 5.6 0 0 1 15.3 2h-3.1v13.2a2.7 2.7 0 1 1-1.94-2.59V9.46a5.8 5.8 0 1 0 4.6 5.68V8.9a8.7 8.7 0 0 0 4.6 1.34V7.14a5.6 5.6 0 0 1-2.86-1.32z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="shell" style="display:none">
+
+    <a id="cinta-ministerio" class="cinta" href="https://fundelec.gob.ve" target="_blank" rel="noopener noreferrer" aria-label="Ministerio del Poder Popular para la Energía Eléctrica · Fundación para el Desarrollo del Servicio Eléctrico"></a>
+
+    <div id="scrim" class="scrim" onclick="cerrarSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+            </div>
+            <div class="brand-text"><strong>SFV</strong><span>Cliente</span></div>
+        </div>
+
+        <nav class="nav">
+            <button type="button" class="nav-item active" data-tab="panel" onclick="tab('panel', this)" title="Panel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+                <span>Panel</span>
+            </button>
+            <button type="button" class="nav-item cliente-only" data-tab="proyecto" onclick="tab('proyecto', this)" title="Proyecto">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M9 11h6M9 15h4"/></svg>
+                <span>Proyecto</span>
+            </button>
+            <button type="button" class="nav-item cliente-only" data-tab="calculadora" onclick="tab('calculadora', this)" title="Calculadora">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+                <span>Calculadora</span>
+                <em class="nav-badge" id="nav-eq-count">0</em>
+            </button>
+            <button type="button" class="nav-item cliente-only" data-tab="mis" onclick="tab('mis', this)" title="Mis envíos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+                <span>Mis envíos</span>
+                <em class="nav-badge alt" id="nav-mios">0</em>
+            </button>
+            <button type="button" class="nav-item cliente-only" data-tab="archivo" onclick="tab('archivo', this)" title="Archivo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+                <span>Archivo</span>
+            </button>
+            <button type="button" class="nav-item admin-only" data-tab="proyectos" onclick="tab('proyectos', this)" title="Proyectos recibidos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 13h6"/></svg>
+                <span>Proyectos</span>
+                <em class="nav-badge alt" id="nav-pend">0</em>
+            </button>
+            <button type="button" class="nav-item admin-only" data-tab="estadisticas" onclick="tab('estadisticas', this)" title="Estadísticas">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                <span>Estadísticas</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-foot">
+            <div class="user-chip">
+                <div class="avatar" id="user-avatar">C</div>
+                <div class="user-meta">
+                    <strong id="user-nombre">Cliente</strong>
+                    <span id="user-rol">Acceso libre</span>
+                </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-block" onclick="volverPortal()" title="Volver al inicio">
+                <span class="foot-label">Volver al inicio</span>
+                <svg class="foot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 12H4m0 0 3.5-3.5M4 12l3.5 3.5"/><path d="M10 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-8"/></svg>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <button type="button" class="icon-btn only-mobile" onclick="abrirSidebar()" aria-label="Abrir menú">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <button type="button" class="icon-btn only-desktop" id="btn-collapse" onclick="alternarSidebar()" aria-label="Plegar menú">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div class="topbar-title">
+                <span class="crumb">SFV Cliente</span>
+                <h1 id="page-title">Panel</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="chip-status" id="save-status">
+                    <span class="dot"></span><span id="save-status-txt">Sin cambios</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- ===== PANEL ===== -->
+            <section id="panel" class="tab activo">
+
+                <div class="cliente-only">
+                    <div id="estado-banner" class="estado-banner" style="display:none"></div>
+
+                    <div class="hero">
+                        <div>
+                            <p class="eyebrow">Resumen operativo</p>
+                            <h2 id="d-hello">Tu proyecto</h2>
+                            <p class="muted" id="d-sub">Arma el levantamiento en tres pasos y envíalo al equipo técnico.</p>
+                        </div>
+                        <div class="hero-actions">
+                            <button type="button" class="btn btn-primary" onclick="tab('calculadora')">Abrir calculadora</button>
+                            <button type="button" class="btn btn-ghost" onclick="tab('proyecto')">Datos del proyecto</button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi">
+                            <span class="kpi-label">Equipos</span>
+                            <strong class="kpi-value" id="d-equipos">0</strong>
+                            <span class="kpi-foot">registrados</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">Potencia total</span>
+                            <strong class="kpi-value" id="d-pot">0 W</strong>
+                            <span class="kpi-foot">carga simultánea</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">Energía diaria</span>
+                            <strong class="kpi-value teal" id="d-energia">0.00 kWh</strong>
+                            <span class="kpi-foot">por día</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">Energía mensual</span>
+                            <strong class="kpi-value teal" id="d-mensual">0.00 kWh</strong>
+                            <span class="kpi-foot">proyección 30 días</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">Costo estimado</span>
+                            <strong class="kpi-value deep" id="d-costo">$0.00</strong>
+                            <span class="kpi-foot">mensual · tarifa aplicada</span>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-head">
+                                <h3>Consumo por equipo</h3>
+                                <span class="tag">kWh/día</span>
+                            </div>
+                            <div id="d-chart" class="bars"><p class="empty">Sin equipos todavía.</p></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <h3>Pasos</h3>
+                                <span class="tag">guía</span>
+                            </div>
+                            <ol class="mini-steps">
+                                <li>Describe el inmueble</li>
+                                <li>Agrega los equipos</li>
+                                <li>Envía el proyecto</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-only-block">
+                    <div class="hero hero-admin">
+                        <div>
+                            <p class="eyebrow">Panel técnico</p>
+                            <h2>Resumen de la operación</h2>
+                            <p class="muted">Vista global de los casos recibidos, su estado y la carga técnica acumulada.</p>
+                        </div>
+                        <div class="hero-actions">
+                            <button type="button" class="btn btn-primary" onclick="tab('proyectos')">Ver proyectos</button>
+                            <button type="button" class="btn btn-ghost" onclick="tab('estadisticas')">Estadísticas</button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi">
+                            <span class="kpi-label">Casos recibidos</span>
+                            <strong class="kpi-value" id="ad-total">0</strong>
+                            <span class="kpi-foot">histórico</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">Pendientes</span>
+                            <strong class="kpi-value deep" id="ad-pend">0</strong>
+                            <span class="kpi-foot">por revisar</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">Aprobados</span>
+                            <strong class="kpi-value teal" id="ad-apro">0</strong>
+                            <span class="kpi-foot">con visto bueno</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">Rechazados</span>
+                            <strong class="kpi-value" id="ad-rech">0</strong>
+                            <span class="kpi-foot">no viables</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-label">kWh/día en cartera</span>
+                            <strong class="kpi-value deep" id="ad-kwh">0.00</strong>
+                            <span class="kpi-foot">demanda acumulada</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Últimos casos recibidos</h3>
+                            <span class="tag">5 recientes</span>
+                        </div>
+                        <div id="ad-recientes"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== PROYECTO ===== -->
+            <section id="proyecto" class="tab">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Datos del proyecto</h2>
+                            <p class="muted">Se guardan automáticamente en este navegador.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="full-col">
+                            <label for="p-nombre">Nombre del proyecto *</label>
+                            <input type="text" id="p-nombre" placeholder="Ej: Casa Familia Pérez" oninput="guardarProyecto()">
+                        </div>
+                        <div>
+                            <label for="p-cliente">Cliente *</label>
+                            <input type="text" id="p-cliente" placeholder="Nombre del cliente" oninput="guardarProyecto()">
+                        </div>
+                        <div>
+                            <label for="p-email">Email</label>
+                            <input type="email" id="p-email" placeholder="correo@ejemplo.com" oninput="guardarProyecto()">
+                        </div>
+                        <div>
+                            <label for="p-telefono">Teléfono</label>
+                            <input type="tel" id="p-telefono" placeholder="+58 412..." oninput="guardarProyecto()">
+                        </div>
+                        <div class="full-col">
+                            <label for="p-pais">País</label>
+                            <select id="p-pais" onchange="guardarProyecto()">
+                                <option value="VE">Venezuela</option>
+                                <option value="CL">Chile</option>
+                                <option value="MX">México</option>
+                                <option value="CO">Colombia</option>
+                                <option value="AR">Argentina</option>
+                                <option value="PE">Perú</option>
+                                <option value="BR">Brasil</option>
+                                <option value="ES">España</option>
+                                <option value="US">USA</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card-head mt loc-head">
+                        <div>
+                            <h3>Ubicación del inmueble</h3>
+                            <p class="muted">Completa la dirección o captura el punto exacto con el GPS o sobre el mapa.</p>
+                        </div>
+                    </div>
+
+                    <div class="loc-grid">
+                        <div>
+                            <label for="p-estado" class="sub-label">Estado</label>
+                            <select id="p-estado" onchange="cambiarEstadoSel()">
+                                <option value="">Selecciona un estado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="p-municipio" class="sub-label">Municipio</label>
+                            <input type="text" id="p-municipio" list="lista-municipios" placeholder="Escribe o elige" autocomplete="off" oninput="guardarProyecto()">
+                            <datalist id="lista-municipios"></datalist>
+                        </div>
+                        <div>
+                            <label for="p-sector" class="sub-label">Sector / barrio</label>
+                            <input type="text" id="p-sector" placeholder="Ej: La Urbina" oninput="guardarProyecto()">
+                        </div>
+                        <div>
+                            <label for="p-calle" class="sub-label">Calle / avenida</label>
+                            <input type="text" id="p-calle" placeholder="Ej: Av. Principal, Torre Olympia" oninput="guardarProyecto()">
+                        </div>
+                        <div class="full-col">
+                            <label for="p-ubicacion" class="sub-label">Punto de referencia</label>
+                            <input type="text" id="p-ubicacion" placeholder="Detalle adicional para llegar" oninput="guardarProyecto()">
+                        </div>
+                    </div>
+
+                    <div class="loc-actions">
+                        <button type="button" class="btn btn-ghost gps-btn" id="btn-gps" onclick="usarUbicacionGPS()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                            <span>Usar mi GPS</span>
+                        </button>
+                        <button type="button" class="btn btn-ghost gps-btn" onclick="abrirMapa()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v14L9 18l6 2.5 6-2.5v-14L15 6.5 9 4Z"/><path d="M9 4v14M15 6.5v14"/></svg>
+                            <span>Ubicar en el mapa</span>
+                        </button>
+                    </div>
+
+                    <div id="coord-box" class="coord-box" style="display:none">
+                        <span class="cb-label">Coordenadas exactas</span>
+                        <b id="coord-txt">—</b>
+                        <a id="coord-link" href="#" target="_blank" rel="noopener noreferrer">Ver en el mapa</a>
+                        <button type="button" class="cb-del" onclick="borrarCoordenadas()" aria-label="Borrar coordenadas">✕</button>
+                    </div>
+
+                    <p class="gps-hint" id="gps-hint">Si el GPS del equipo falla, usa «Ubicar en el mapa» y toca el punto exacto.</p>
+
+                    <div class="form-grid mt">
+                        <div>
+                            <label for="p-tipo">Tipo de inmueble</label>
+                            <select id="p-tipo" onchange="guardarProyecto()">
+                                <option value="">Sin definir</option>
+                                <option value="casa">Casa</option>
+                                <option value="apto">Apartamento</option>
+                                <option value="negocio">Negocio</option>
+                                <option value="galpon">Galpón</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="p-modo">Modo de sistema</label>
+                            <select id="p-modo" onchange="guardarProyecto()">
+                                <option value="OFF-GRID">OFF-GRID</option>
+                                <option value="ON-GRID">ON-GRID</option>
+                                <option value="HIBRIDO">Híbrido</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="p-tarifa">Tarifa (USD/kWh)</label>
+                            <input type="number" id="p-tarifa" step="0.01" value="0.15" oninput="guardarProyecto()">
+                        </div>
+                        <div class="full-col">
+                            <label for="p-notas">Notas</label>
+                            <textarea id="p-notas" rows="4" placeholder="Observaciones del levantamiento" oninput="guardarProyecto()"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wz-nav">
+                    <button type="button" class="btn btn-ghost" onclick="tab('panel')">Atrás</button>
+                    <button type="button" class="btn btn-primary" onclick="siguienteDesdeProyecto()">Siguiente</button>
+                </div>
+            </section>
+
+            <!-- ===== CALCULADORA ===== -->
+            <section id="calculadora" class="tab">
+                <div class="wizard">
+
+                    <div class="wz-head">
+                        <p class="eyebrow">Calculadora</p>
+                        <h2>Arma tu sistema ideal</h2>
+                        <p class="muted">Tres pasos cortos y obtienes el dimensionamiento con respaldo técnico.</p>
+                        <ol class="stepper" id="stepper">
+                            <li data-step="1"><span class="wz-num">1</span><em>Inmueble</em></li>
+                            <li data-step="2"><span class="wz-num">2</span><em>Equipos</em></li>
+                            <li data-step="3"><span class="wz-num">3</span><em>Resultados</em></li>
+                        </ol>
+                        <div class="wz-bar"><span id="wz-bar-fill"></span></div>
+                    </div>
+
+                    <div class="wz-step activo" data-step="1">
+                        <div class="card">
+                            <div class="card-head"><h3>Tipo de inmueble</h3></div>
+                            <p class="muted mb">Define dónde se hará el levantamiento.</p>
+                            <div class="pick-grid" id="pick-vivienda">
+                                <button type="button" class="pick" data-val="casa">
+                                    <span class="pick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg></span>
+                                    <strong>Casa</strong><em>Unifamiliar</em>
+                                </button>
+                                <button type="button" class="pick" data-val="apto">
+                                    <span class="pick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></span>
+                                    <strong>Apartamento</strong><em>Vertical</em>
+                                </button>
+                                <button type="button" class="pick" data-val="negocio">
+                                    <span class="pick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-1.5-5H4.5Z"/><path d="M5 9v11h14V9"/><path d="M9.5 20v-6h5v6"/></svg></span>
+                                    <strong>Negocio</strong><em>Comercial</em>
+                                </button>
+                                <button type="button" class="pick" data-val="galpon">
+                                    <span class="pick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20V9l10-5 10 5v11"/><path d="M2 20h20"/><path d="M7 20v-7h10v7"/></svg></span>
+                                    <strong>Galpón</strong><em>Industrial</em>
+                                </button>
+                            </div>
+
+                            <div class="form-grid mt">
+                                <div>
+                                    <label for="w-nombre">Nombre del proyecto</label>
+                                    <input type="text" id="w-nombre" placeholder="Ej: Casa Familia Pérez">
+                                </div>
+                                <div>
+                                    <label for="w-ubicacion">Ubicación</label>
+                                    <input type="text" id="w-ubicacion" placeholder="Ciudad, Estado">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wz-step" data-step="2">
+                        <div class="card">
+                            <div class="card-head">
+                                <div>
+                                    <h3>Agrega tus equipos</h3>
+                                    <p class="muted">Toca un equipo para sumarlo. Ajusta potencia, horas y cantidad abajo.</p>
+                                </div>
+                                <span class="tag" id="tag-sel">0 seleccionados</span>
+                            </div>
+
+                            <div class="cat-grid" id="catalogo"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-head">
+                                <h3>Equipos seleccionados</h3>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="limpiarCargas()">Limpiar todo</button>
+                            </div>
+                            <div id="sel-lista"></div>
+
+                            <div class="totales">
+                                <div class="kpi mini"><span class="kpi-label">Potencia total</span><strong class="kpi-value" id="t-pot">0 W</strong></div>
+                                <div class="kpi mini"><span class="kpi-label">Energía diaria</span><strong class="kpi-value teal" id="t-energia">0 kWh/día</strong></div>
+                                <div class="kpi mini"><span class="kpi-label">Energía mensual</span><strong class="kpi-value" id="t-mensual">0 kWh/mes</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wz-step" data-step="3">
+                        <div class="res-hero">
+                            <h2>Resultados de tu cálculo</h2>
+                            <p>Basado en tu consumo energético registrado.</p>
+                            <div class="res-btns">
+                                <button type="button" class="btn btn-soft" onclick="compartir()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.7 15.6 6.3M8.4 13.3l7.2 4.4"/></svg>
+                                    Compartir
+                                </button>
+                                <button type="button" class="btn btn-soft" onclick="imprimirResultados()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>
+                                    PDF
+                                </button>
+                                <button type="button" class="btn btn-soft" onclick="descargar()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>
+                                    Guardar JSON
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="res-cards">
+                            <div class="res-card">
+                                <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg> Consumo energético</h4>
+                                <div class="res-row"><span>Consumo diario</span><b id="r-diario">0.00 kWh</b></div>
+                                <div class="res-row"><span>Consumo mensual</span><b id="r-mensual">0.00 kWh</b></div>
+                                <div class="res-row"><span>Consumo anual</span><b id="r-anual">0.00 kWh</b></div>
+                            </div>
+                            <div class="res-card">
+                                <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg> Sistema recomendado</h4>
+                                <div class="res-row"><span>Potencia necesaria</span><b id="r-pot">0.00 kW</b></div>
+                                <div class="res-row"><span>Horas de sol</span><b id="r-sol">6 h</b></div>
+                                <div class="res-row"><span>Factor de seguridad</span><b>30 %</b></div>
+                            </div>
+                        </div>
+
+                        <div class="res-system">
+                            <div class="res-system-head">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+                                <h3>Configuración sugerida</h3>
+                            </div>
+                            <p class="muted mb" id="r-resumen">Completa los pasos para ver la recomendación.</p>
+                            <ul class="res-list">
+                                <li><b>Paneles de 550 W</b><span id="r-paneles">—</span></li>
+                                <li><b>Inversor</b><span id="r-inversor">—</span></li>
+                                <li><b>Banco de baterías</b><span id="r-bateria">—</span></li>
+                                <li><b>Regulador MPPT</b><span id="r-mppt">—</span></li>
+                            </ul>
+                            <p class="res-nota">Cálculo referencial. El dimensionamiento final debe validarlo un técnico en sitio.</p>
+                        </div>
+
+                        <div class="send-box">
+                            <div>
+                                <h3>¿Listo para enviarlo?</h3>
+                                <p class="muted">El proyecto queda registrado en el panel técnico de Fundelec con un folio de control.</p>
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="enviarProyecto()" id="btn-enviar">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+                                Enviar proyecto
+                            </button>
+                        </div>
+
+                        <div id="envio-ok" class="envio-ok" style="display:none">
+                            <div class="eo-ico">✓</div>
+                            <h3>Proyecto radicado</h3>
+                            <p>Tu folio de control es <strong id="eo-folio">—</strong>. Descarga tu comprobante y guárdalo: con el nombre del proyecto y ese código podrás consultar el estado cuando quieras.</p>
+                            <div class="eo-btns">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="descargarComprobante()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>
+                                    Descargar comprobante PDF
+                                </button>
+                                <button type="button" class="btn btn-ghost btn-sm" onclick="tab('mis')">Ver mis envíos</button>
+                                <button type="button" class="btn btn-ghost btn-sm" onclick="nuevoProyecto()">Cargar otro</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wz-nav">
+                        <button type="button" class="btn btn-ghost" id="wz-atras" onclick="pasoAnterior()">Atrás</button>
+                        <button type="button" class="btn btn-primary" id="wz-siguiente" onclick="pasoSiguiente()">Siguiente</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== MIS ENVÍOS ===== -->
+            <section id="mis" class="tab">
+                <div class="admin-head">
+                    <div>
+                        <p class="eyebrow">Seguimiento</p>
+                        <h2>Mis envíos</h2>
+                        <p class="muted">Aquí ves el estado de cada proyecto que radicaste y descargas su comprobante.</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="renderMios()">Actualizar</button>
+                </div>
+                <div id="mis-lista"></div>
+            </section>
+
+            <!-- ===== ARCHIVO ===== -->
+            <section id="archivo" class="tab">
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>Archivo del proyecto</h2>
+                            <p class="muted">Guarda una copia local de tu levantamiento.</p>
+                        </div>
+                    </div>
+
+                    <div class="actions-grid">
+                        <button type="button" class="action green" onclick="descargar()">
+                            <strong>Descargar proyecto</strong><span>.json</span>
+                        </button>
+                        <button type="button" class="action blue" onclick="abrirImportar()">
+                            <strong>Cargar proyecto</strong><span>.json</span>
+                        </button>
+                        <button type="button" class="action amber" onclick="descargarCSV()">
+                            <strong>Exportar cargas</strong><span>.csv</span>
+                        </button>
+                        <button type="button" class="action red" onclick="nuevoProyecto()">
+                            <strong>Nuevo proyecto</strong><span>limpia los datos</span>
+                        </button>
+                    </div>
+
+                    <input type="file" id="file" accept=".json" style="display:none" onchange="importar(event)">
+
+                    <div class="resumen" id="resumen-archivo"></div>
+
+                    <div class="card-head"><h3>Registro</h3></div>
+                    <div class="log" id="log"></div>
+                </div>
+            </section>
+
+            <!-- ===== PROYECTOS (ADMIN) ===== -->
+            <section id="proyectos" class="tab">
+                <div class="admin-head">
+                    <div>
+                        <p class="eyebrow">Panel técnico</p>
+                        <h2>Proyectos recibidos</h2>
+                        <p class="muted">Control de los levantamientos enviados por los clientes.</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="exportarProyectos()">Exportar JSON</button>
+                </div>
+
+                <div class="astats">
+                    <div class="astat"><span>Recibidos</span><strong id="s-total">0</strong></div>
+                    <div class="astat"><span>Pendientes</span><strong id="s-pend">0</strong></div>
+                    <div class="astat"><span>Aprobados</span><strong id="s-apro">0</strong></div>
+                    <div class="astat"><span>kWh/día total</span><strong id="s-kwh">0.00</strong></div>
+                </div>
+
+                <div class="abar">
+                    <input type="search" id="a-buscar" placeholder="Buscar por folio, proyecto, cliente o ubicación" oninput="renderAdmin()">
+                    <select id="a-filtro" onchange="renderAdmin()">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="aprobado">Aprobados</option>
+                        <option value="rechazado">Rechazados</option>
+                    </select>
+                </div>
+
+                <div id="a-lista"></div>
+            </section>
+
+            <!-- ===== ESTADÍSTICAS (ADMIN) ===== -->
+            <section id="estadisticas" class="tab">
+                <div class="admin-head">
+                    <div>
+                        <p class="eyebrow">Analítica</p>
+                        <h2>Estadísticas de la operación</h2>
+                        <p class="muted">Volumen de casos, distribución por estado y demanda energética registrada.</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="renderEstadisticas()">Actualizar</button>
+                </div>
+
+                <div class="astats">
+                    <div class="astat"><span>Total casos</span><strong id="e-total">0</strong></div>
+                    <div class="astat"><span>Tasa de aprobación</span><strong id="e-tasa">0 %</strong></div>
+                    <div class="astat"><span>Promedio kWh/día</span><strong id="e-prom">0.00</strong></div>
+                    <div class="astat"><span>Ubicaciones</span><strong id="e-ubi">0</strong></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Casos por mes</h3>
+                            <span class="tag">últimos 6 meses</span>
+                        </div>
+                        <div id="ch-mes" class="cbars"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Casos por día</h3>
+                            <span class="tag">últimos 14 días</span>
+                        </div>
+                        <div id="ch-dia" class="cbars"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Distribución por estado</h3>
+                            <span class="tag">% del total</span>
+                        </div>
+                        <div id="ch-estado" class="cbars"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Demanda por ubicación</h3>
+                            <span class="tag">kWh/día</span>
+                        </div>
+                        <div id="ch-ubi" class="cbars"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h3>Equipos más solicitados</h3>
+                        <span class="tag">top 8</span>
+                    </div>
+                    <div id="ch-equipos" class="cbars"></div>
+                </div>
+            </section>
+
+            <footer class="app-foot">
+                <div class="foot-brand">
+                    <img src="assets/logo-fundelec.png" alt="Fundelec">
+                </div>
+                <p>Sede: Av. Principal La Urbina, Torre Olympia, municipio Sucre, estado Miranda.</p>
+                <p>Telefono: 0212-2413813</p>
+                <p>Correo electrónico: contacto@fundelec.gob.ve</p>
+
+                <div class="social-row">
+                    <a class="soc wa" href="https://wa.me/584166153881" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.09 3.19 5.06 4.47.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.02a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.35c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.2-8.24 8.2z"/></svg>
+                    </a>
+                    <a class="soc fb" href="https://www.facebook.com/fundelecvzla" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>
+                    </a>
+                    <a class="soc ig" href="https://www.instagram.com/fundelecvzla/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 3.29A6.55 6.55 0 1 0 12 18.55 6.55 6.55 0 0 0 12 5.45zm0 10.81a4.26 4.26 0 1 1 0-8.52 4.26 4.26 0 0 1 0 8.52zm8.34-11.07a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0z"/></svg>
+                    </a>
+                    <a class="soc tt" href="https://www.tiktok.com/@fundelec_vzla" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A5.6 5.6 0 0 1 15.3 2h-3.1v13.2a2.7 2.7 0 1 1-1.94-2.59V9.46a5.8 5.8 0 1 0 4.6 5.68V8.9a8.7 8.7 0 0 0 4.6 1.34V7.14a5.6 5.6 0 0 1-2.86-1.32z"/></svg>
+                    </a>
+                </div>
+            </footer>
+
+        </div>
+    </main>
+
+    <a class="fab-wa" href="https://wa.me/584166153881" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.09 3.19 5.06 4.47.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.02a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.35c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.2-8.24 8.2z"/></svg>
+    </a>
+</div>
+
+<!-- ===== LOGIN ADMIN ===== -->
+<div id="adminlogin" class="amodal" onclick="if(event.target===this) cerrarLoginAdmin()">
+    <div class="amodal-box narrow">
+        <div class="amodal-head">
+            <h2>Acceso administrativo</h2>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cerrarLoginAdmin()">✕</button>
+        </div>
+        <form class="amodal-body" onsubmit="event.preventDefault(); entrarAdmin();">
+            <label for="a-user">Correo</label>
+            <input type="email" id="a-user" autocomplete="username" placeholder="correo@fundelec.gob.ve">
+            <label for="a-pass">Contraseña</label>
+            <input type="password" id="a-pass" autocomplete="current-password" placeholder="••••••••">
+            <button type="submit" class="btn btn-primary btn-block mt" id="btn-login-admin">Entrar al panel técnico</button>
+            <p class="auth-note">Solo el personal encargado tiene acceso.</p>
+        </form>
+    </div>
+</div>
+
+<!-- ===== CONSULTA DE ESTADO ===== -->
+<div id="consulta" class="amodal" onclick="if(event.target===this) cerrarConsulta()">
+    <div class="amodal-box narrow">
+        <div class="amodal-head">
+            <h2>Consultar estado</h2>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cerrarConsulta()">✕</button>
+        </div>
+        <div class="amodal-body">
+            <label for="c-nombre">Nombre del proyecto</label>
+            <input type="text" id="c-nombre" placeholder="Ej: Solardimension" autocomplete="off">
+            <label for="c-folio">Código del folio</label>
+            <input type="text" id="c-folio" placeholder="0001" autocomplete="off">
+            <button type="button" class="btn btn-primary btn-block mt" onclick="consultarEstado()">Consultar</button>
+            <div id="c-res" class="consulta-res"></div>
+            <p class="auth-note">Los dos datos están en tu comprobante PDF.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ===== DETALLE PROYECTO ===== -->
+<div id="amodal" class="amodal" onclick="if(event.target===this) cerrarDetalle()">
+    <div class="amodal-box">
+        <div class="amodal-head">
+            <h2 id="am-titulo">Proyecto</h2>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cerrarDetalle()">✕</button>
+        </div>
+        <div class="amodal-body" id="am-body"></div>
+        <div class="amodal-foot">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="imprimirDetalle()">Descargar PDF</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cerrarDetalle()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MAPA ===== -->
+<div id="mapmodal" class="amodal" onclick="if(event.target===this) cerrarMapa()">
+    <div class="amodal-box map-box">
+        <div class="amodal-head">
+            <h2>Ubicar el inmueble en el mapa</h2>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cerrarMapa()">✕</button>
+        </div>
+        <div class="amodal-body map-body">
+            <div class="map-search">
+                <input type="text" id="mapa-buscar" placeholder="Buscar ciudad, sector o calle" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();buscarLugar();}">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="buscarLugar()">Buscar</button>
+            </div>
+            <div id="mapa"></div>
+            <p class="mapa-hint" id="mapa-hint">Toca el mapa para colocar el marcador sobre el inmueble.</p>
+            <div class="coord-prev" id="coord-prev" style="display:none">
+                <b id="coord-prev-txt">—</b>
+                <span id="coord-prev-dir"></span>
+            </div>
+        </div>
+        <div class="amodal-foot">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cerrarMapa()">Cancelar</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-usar-punto" onclick="usarPuntoMapa()" disabled>Usar esta ubicación</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== FICHA IMPRIMIBLE ===== -->
+<div id="ficha" class="ficha"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
