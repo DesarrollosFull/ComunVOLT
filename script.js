@@ -1691,6 +1691,46 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(function (e) { console.error(e); logArchivo('No se pudo iniciar sesión anónima', 'err'); });
 });
 
+
+/* ===== Mascota asistente ===== */
+const MASCOTA_TIPS = [
+  "¡Hola! Soy tu asistente. Te acompaño a calcular tu sistema solar en tres pasos.",
+  "Empieza por «Proyecto» y describe el inmueble en menos de un minuto.",
+  "En la calculadora sumas los equipos tocándolos; yo llevo las cuentas.",
+  "Al enviar recibes un folio real para consultar el estado cuando quieras.",
+  "Todo viaja cifrado y llega directo al panel técnico de Fundelec."
+];
+let mascotaIdx = 0, mascotaTimer = null;
+
+function abrirMascota(){
+  const m = document.getElementById('mascota');
+  if (!m) return;
+  document.getElementById('mascota-txt').textContent = MASCOTA_TIPS[mascotaIdx % MASCOTA_TIPS.length];
+  m.classList.add('abierta');
+  clearTimeout(mascotaTimer);
+  mascotaTimer = setTimeout(cerrarMascota, 13000);
+}
+function cerrarMascota(){
+  const m = document.getElementById('mascota');
+  if (!m) return;
+  m.classList.remove('abierta');
+  clearTimeout(mascotaTimer);
+  sessionStorage.setItem('mascota-vista', '1');
+}
+function alternarMascota(){
+  const m = document.getElementById('mascota');
+  if (!m) return;
+  if (m.classList.contains('abierta')) cerrarMascota(); else abrirMascota();
+}
+function mascotaCta(){
+  mascotaIdx++;
+  tab('proyecto');
+  cerrarMascota();
+}
+setTimeout(function(){
+  if (!sessionStorage.getItem('mascota-vista')) abrirMascota();
+}, 2600);
+
 // exposición global
 window.entrarCliente = entrarCliente;
 window.abrirLoginAdmin = abrirLoginAdmin;
