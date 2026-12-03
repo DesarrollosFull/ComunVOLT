@@ -747,7 +747,7 @@ function usarPuntoMapa() {
     mostrarToast('Ubicación fijada');
 }
 
-// ============ ASISTENTE ============
+// ============ ASISTENTE (WIZARD) ============
 function irPaso(n) {
     pasoActual = Math.min(3, Math.max(1, n));
     document.querySelectorAll('.wz-step').forEach(function (s) {
@@ -1691,52 +1691,242 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(function (e) { console.error(e); logArchivo('No se pudo iniciar sesión anónima', 'err'); });
 });
 
+/* ===== Asistente Tury · guía interactiva ===== */
+var TURY = { abierto: false, tema: 'inicio', timer: null };
 
-/* ===== Mascota asistente ===== */
-const MASCOTA_TIPS = [
-  "¡Hola! Soy tu asistente. Te acompaño a calcular tu sistema solar en tres pasos.",
-  "Empieza por «Proyecto» y describe el inmueble en menos de un minuto.",
-  "En la calculadora sumas los equipos tocándolos; yo llevo las cuentas.",
-  "Al enviar recibes un folio real para consultar el estado cuando quieras.",
-  "Todo viaja cifrado y llega directo al panel técnico de Fundelec."
-];
-let mascotaIdx = 0, mascotaTimer = null;
+var TURY_TEMAS = {
+    inicio: {
+        titulo: 'Soy Tury, tu asistente',
+        texto: 'Te explico qué es SFV y te acompaño paso a paso. ¿Por dónde empezamos?',
+        chips: [
+            { t: '¿Qué es SFV?', k: 'que_es' },
+            { t: '¿Cómo funciona?', k: 'como' },
+            { t: '¿Qué recibo?', k: 'recibo' },
+            { t: '¿Y mis datos?', k: 'datos' }
+        ]
+    },
+    que_es: {
+        titulo: 'SFV = sistema fotovoltaico',
+        texto: 'SFV Cliente es la herramienta de Fundelec para <b>medir el consumo real</b> de un inmueble y calcular el sistema solar que lo cubre: paneles, baterías, inversor y regulador. Sin cuentas a mano y con respaldo técnico.',
+        chips: [
+            { t: 'Ver los 3 pasos', k: 'como' },
+            { t: '¿Cuánto cuesta usar?', k: 'costo' },
+            { t: 'Ir a mi proyecto', ir: 'proyecto' }
+        ]
+    },
+    como: {
+        titulo: 'Tres pasos, cinco minutos',
+        texto: '1) Describes el inmueble y su ubicación. 2) Tocas los equipos y ajustas potencia, horas y cantidad. 3) Recibes el dimensionamiento y lo envías. Nosotros revisamos en sitio antes de cualquier instalación.',
+        chips: [
+            { t: '¿Qué recibo?', k: 'recibo' },
+            { t: '¿Qué necesito tener?', k: 'requisitos' },
+            { t: 'Empezar el paso 1', ir: 'proyecto' }
+        ]
+    },
+    recibo: {
+        titulo: 'Folio, comprobante y respuesta',
+        texto: 'Al enviar obtienes un <b>folio de control</b> y un comprobante PDF. Con esos dos datos consultas el estado cuando quieras y el equipo técnico deja su observación: aprobado, rechazado o en revisión.',
+        chips: [
+            { t: 'Consultar un estado', ir: 'mis' },
+            { t: '¿Es gratis?', k: 'costo' },
+            { t: 'Empezar', ir: 'calculadora' }
+        ]
+    },
+    costo: {
+        titulo: 'Usar la plataforma no cuesta',
+        texto: 'El levantamiento y el cálculo son gratuitos y sin crear cuenta. El costo estimado que ves en el panel es solo la <b>referencia de tu factura eléctrica</b> con la tarifa que indiques, no un cobro de Fundelec.',
+        chips: [
+            { t: 'Ajustar mi tarifa', ir: 'proyecto' },
+            { t: 'Volver', k: 'inicio' }
+        ]
+    },
+    requisitos: {
+        titulo: 'Solo necesitas dos cosas',
+        texto: 'El nombre del proyecto y el nombre del cliente. La ubicación y el GPS ayudan a que el técnico llegue, pero puedes completarlos después. Si el GPS falla, usa «Ubicar en el mapa».',
+        chips: [
+            { t: 'Ir a los datos', ir: 'proyecto' },
+            { t: 'Abrir el mapa', k: 'mapa' }
+        ]
+    },
+    mapa: {
+        titulo: 'Ubicar sin GPS',
+        texto: 'En «Datos del proyecto» toca <b>Ubicar en el mapa</b>, busca el sector y arrastra el marcador al punto exacto. Se guardan las coordenadas y la dirección aproximada.',
+        chips: [
+            { t: 'Entendido, ir', ir: 'proyecto' },
+            { t: 'Volver', k: 'inicio' }
+        ]
+    },
+    datos: {
+        titulo: 'Tus datos son tuyos',
+        texto: 'El borrador vive en este navegador y solo se envía cuando pulsas <b>Enviar proyecto</b>. Llega cifrado al panel técnico de Fundelec y puedes borrarlo con «Nuevo proyecto» o «Volver al inicio».',
+        chips: [
+            { t: '¿Qué recibo al enviar?', k: 'recibo' },
+            { t: 'Volver', k: 'inicio' }
+        ]
+    },
+    paso2: {
+        titulo: 'Paso 2: tus equipos',
+        texto: 'Toca cada equipo que uses. Ajusta la potencia en vatios y las horas reales al día; el cálculo se actualiza solo. Si un equipo no está en la lista, usa la potencia de su etiqueta.',
+        chips: [
+            { t: 'Ver resultados', k: 'paso3' },
+            { t: '¿Qué recibo?', k: 'recibo' }
+        ]
+    },
+    paso3: {
+        titulo: 'Paso 3: resultados',
+        texto: 'Arriba ves consumo, paneles, inversor y batería sugeridos. Revísalos y pulsa <b>Enviar proyecto</b> para que un técnico lo valide. Puedes descargar el PDF antes de enviar.',
+        chips: [
+            { t: '¿Cómo envío?', k: 'recibo' },
+            { t: 'Volver al inicio', k: 'inicio' }
+        ]
+    },
+    enviado: {
+        titulo: 'Proyecto radicado',
+        texto: 'Quedó registrado con folio. Descarga el comprobante y guárdalo: con el nombre del proyecto y ese código consultas el estado cuando quieras.',
+        chips: [
+            { t: 'Ver mis envíos', ir: 'mis' },
+            { t: 'Cargar otro proyecto', ir: 'calculadora' }
+        ]
+    }
+};
 
-function abrirMascota(){
-  const m = document.getElementById('mascota');
-  if (!m) return;
-  document.getElementById('mascota-txt').textContent = MASCOTA_TIPS[mascotaIdx % MASCOTA_TIPS.length];
-  m.classList.add('abierta');
-  clearTimeout(mascotaTimer);
-  mascotaTimer = setTimeout(cerrarMascota, 13000);
+function turyPintar(clave) {
+    var t = TURY_TEMAS[clave];
+    if (!t) return;
+    TURY.tema = clave;
+    var tit = document.getElementById('mg-title');
+    var txt = document.getElementById('mascota-txt');
+    var chips = document.getElementById('mg-chips');
+    var volver = document.getElementById('mg-volver');
+    var cta = document.getElementById('mascota-cta');
+    if (tit) tit.textContent = t.titulo;
+    if (txt) txt.innerHTML = t.texto;
+    if (chips) chips.innerHTML = t.chips.map(function (c, i) {
+        return '<button type="button" class="mg-chip' + (c.ir ? ' mg-chip-go' : '') + '" data-i="' + i + '">' + escapeHtml(c.t) + '</button>';
+    }).join('');
+    if (volver) volver.style.visibility = clave === 'inicio' ? 'hidden' : 'visible';
+    if (cta) cta.textContent = clave === 'paso2' ? 'Ir a resultados' : (clave === 'paso3' ? 'Enviar' : 'Empezar');
 }
-function cerrarMascota(){
-  const m = document.getElementById('mascota');
-  if (!m) return;
-  m.classList.remove('abierta');
-  clearTimeout(mascotaTimer);
-  sessionStorage.setItem('mascota-vista', '1');
+
+function abrirMascota(silencioso) {
+    var m = document.getElementById('mascota');
+    var b = document.getElementById('mascota-bot');
+    if (!m) return;
+    if (!silencioso) turyPintar(TURY.tema);
+    m.classList.add('abierta');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    TURY.abierto = true;
+    clearTimeout(TURY.timer);
+    TURY.timer = setTimeout(cerrarMascota, 16000);
 }
-function alternarMascota(){
-  const m = document.getElementById('mascota');
-  if (!m) return;
-  if (m.classList.contains('abierta')) cerrarMascota(); else abrirMascota();
+
+function cerrarMascota() {
+    var m = document.getElementById('mascota');
+    var b = document.getElementById('mascota-bot');
+    if (!m) return;
+    m.classList.remove('abierta');
+    if (b) b.setAttribute('aria-expanded', 'false');
+    TURY.abierto = false;
+    clearTimeout(TURY.timer);
+    try { sessionStorage.setItem('tury-visto', '1'); } catch (e) {}
 }
-function mascotaCta(){
-  mascotaIdx++;
-  tab('proyecto');
-  cerrarMascota();
+
+function alternarMascota() {
+    if (TURY.abierto) cerrarMascota(); else abrirMascota();
 }
-setTimeout(function(){
-  if (!sessionStorage.getItem('mascota-vista')) abrirMascota();
-}, 2600);
+
+function turyAbrir(clave) {
+    turyPintar(clave || 'inicio');
+    abrirMascota(true);
+}
+
+function turyCta() {
+    if (TURY.tema === 'paso2') { cerrarMascota(); irPaso(3); return; }
+    if (TURY.tema === 'paso3') { cerrarMascota(); enviarProyecto(); return; }
+    cerrarMascota();
+    tab('proyecto');
+}
+
+document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.mg-chip') : null;
+    if (!b) return;
+    var tema = TURY_TEMAS[TURY.tema];
+    var c = tema && tema.chips[Number(b.dataset.i)];
+    if (!c) return;
+    if (c.ir) { cerrarMascota(); tab(c.ir); return; }
+    turyPintar(c.k);
+});
+
+function saludoTury() {
+    var h = new Date().getHours();
+    if (h < 12) return 'Buenos días';
+    if (h < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+}
+
+/* Bienvenida del panel */
+function mostrarBienvenida() {
+    var b = document.getElementById('bienvenida');
+    if (!b) return;
+    var tit = document.getElementById('bw-titulo');
+    var txt = document.getElementById('bw-texto');
+    if (tit) tit.textContent = saludoTury() + ' · Bienvenidos a SFV de Fundelec';
+    if (txt) {
+        txt.textContent = estado.proyecto.nombre
+            ? 'Retomamos «' + estado.proyecto.nombre + '». Revisa tus equipos y envía el levantamiento cuando esté completo.'
+            : 'Aquí medimos el consumo real de tu inmueble y calculamos el sistema solar que lo cubre: paneles, baterías e inversor. Son tres pasos y todo queda con folio ante el equipo técnico.';
+    }
+    b.style.display = 'flex';
+}
+
+function cerrarBienvenida() {
+    var b = document.getElementById('bienvenida');
+    if (b) b.style.display = 'none';
+    try { localStorage.setItem('sfv_bienvenida_v45', '1'); } catch (e) {}
+}
+
+/* Avisos contextuales */
+function turySugerir(clave) {
+    if (!TURY_TEMAS[clave]) return;
+    turyPintar(clave);
+    abrirMascota(true);
+}
+
+var _irPaso = irPaso;
+irPaso = function (n) {
+    _irPaso(n);
+    if (pasoActual === 2 && estado.cargas.length === 0) turySugerir('paso2');
+    if (pasoActual === 3) turySugerir('paso3');
+};
+window.irPaso = irPaso;
+
+var _enviarProyecto = enviarProyecto;
+enviarProyecto = function () {
+    var previo = ultimoFolio;
+    var t0 = Date.now();
+    _enviarProyecto();
+    var iv = setInterval(function () {
+        if (ultimoFolio && ultimoFolio !== previo) { clearInterval(iv); turySugerir('enviado'); }
+        else if (Date.now() - t0 > 20000) clearInterval(iv);
+    }, 400);
+};
+window.enviarProyecto = enviarProyecto;
+
+var _entrarCliente = entrarCliente;
+entrarCliente = function () {
+    _entrarCliente();
+    var visto = null;
+    try { visto = localStorage.getItem('sfv_bienvenida_v45'); } catch (e) {}
+    if (!visto) mostrarBienvenida();
+    setTimeout(function () {
+        if (TURY.abierto) return;
+        turyPintar('inicio');
+        abrirMascota(true);
+    }, 2200);
+};
+window.entrarCliente = entrarCliente;
 
 // exposición global
-window.entrarCliente = entrarCliente;
-window.abrirLoginAdmin = abrirLoginAdmin;
-window.cerrarLoginAdmin = cerrarLoginAdmin;
-window.entrarAdmin = entrarAdmin;
-window.volverPortal = volverPortal;
 window.tab = tab;
 window.siguienteDesdeProyecto = siguienteDesdeProyecto;
 window.alternarSidebar = alternarSidebar;
@@ -1744,7 +1934,6 @@ window.abrirSidebar = abrirSidebar;
 window.cerrarSidebar = cerrarSidebar;
 window.guardarProyecto = guardarProyecto;
 window.cambiarEstadoSel = cambiarEstadoSel;
-window.irPaso = irPaso;
 window.pasoSiguiente = pasoSiguiente;
 window.pasoAnterior = pasoAnterior;
 window.usarUbicacionGPS = usarUbicacionGPS;
@@ -1757,7 +1946,6 @@ window.agregarEquipo = agregarEquipo;
 window.setCarga = setCarga;
 window.eliminarCarga = eliminarCarga;
 window.limpiarCargas = limpiarCargas;
-window.enviarProyecto = enviarProyecto;
 window.nuevoProyecto = nuevoProyecto;
 window.compartir = compartir;
 window.descargar = descargar;
@@ -1780,3 +1968,14 @@ window.cerrarConsulta = cerrarConsulta;
 window.consultarEstado = consultarEstado;
 window.renderMios = renderMios;
 window.renderEstadisticas = renderEstadisticas;
+window.abrirLoginAdmin = abrirLoginAdmin;
+window.cerrarLoginAdmin = cerrarLoginAdmin;
+window.entrarAdmin = entrarAdmin;
+window.volverPortal = volverPortal;
+window.turyAbrir = turyAbrir;
+window.turyPintar = turyPintar;
+window.turyCta = turyCta;
+window.alternarMascota = alternarMascota;
+window.cerrarMascota = cerrarMascota;
+window.mostrarBienvenida = mostrarBienvenida;
+window.cerrarBienvenida = cerrarBienvenida;
