@@ -1655,6 +1655,7 @@ document.addEventListener('keydown', function (e) {
     cerrarConsulta();
     cerrarSidebar();
     cerrarMapa();
+    cerrarMascotaPortal();
 });
 
 window.addEventListener('resize', function () { if (window.innerWidth > 820) cerrarSidebar(); });
@@ -1682,6 +1683,12 @@ document.addEventListener('DOMContentLoaded', function () {
     var eo = document.getElementById('envio-ok');
     if (eo) eo.style.display = 'none';
 
+    var vistoPortal = null;
+    try { vistoPortal = sessionStorage.getItem('tury-portal-visto'); } catch (e) {}
+    if (!vistoPortal && window.innerWidth > 560) {
+        setTimeout(function () { abrirMascotaPortal(); }, 1600);
+    }
+
     FB_ONLINE = fbInit();
     if (!FB_ONLINE) {
         mostrarToast('Firebase sin configurar: modo local', true);
@@ -1690,6 +1697,31 @@ document.addEventListener('DOMContentLoaded', function () {
     fbAnonimo().then(function () { logArchivo('Sesión anónima lista', 'ok'); })
         .catch(function (e) { console.error(e); logArchivo('No se pudo iniciar sesión anónima', 'err'); });
 });
+
+/* ===== Asistente Tury · bienvenida en el portal ===== */
+function abrirMascotaPortal() {
+    var m = document.getElementById('mascota-portal');
+    if (!m) return;
+    m.classList.add('abierta');
+    var b = m.querySelector('.mascota-bot');
+    if (b) b.setAttribute('aria-expanded', 'true');
+}
+
+function cerrarMascotaPortal() {
+    var m = document.getElementById('mascota-portal');
+    if (!m) return;
+    m.classList.remove('abierta');
+    var b = m.querySelector('.mascota-bot');
+    if (b) b.setAttribute('aria-expanded', 'false');
+    try { sessionStorage.setItem('tury-portal-visto', '1'); } catch (e) {}
+}
+
+function alternarMascotaPortal() {
+    var m = document.getElementById('mascota-portal');
+    if (!m) return;
+    if (m.classList.contains('abierta')) cerrarMascotaPortal();
+    else abrirMascotaPortal();
+}
 
 /* ===== Asistente Tury · guía interactiva ===== */
 var TURY = { abierto: false, tema: 'inicio', timer: null };
@@ -1914,6 +1946,7 @@ window.enviarProyecto = enviarProyecto;
 
 var _entrarCliente = entrarCliente;
 entrarCliente = function () {
+    cerrarMascotaPortal();
     _entrarCliente();
     var visto = null;
     try { visto = localStorage.getItem('sfv_bienvenida_v45'); } catch (e) {}
@@ -1979,3 +2012,6 @@ window.alternarMascota = alternarMascota;
 window.cerrarMascota = cerrarMascota;
 window.mostrarBienvenida = mostrarBienvenida;
 window.cerrarBienvenida = cerrarBienvenida;
+window.abrirMascotaPortal = abrirMascotaPortal;
+window.cerrarMascotaPortal = cerrarMascotaPortal;
+window.alternarMascotaPortal = alternarMascotaPortal;
