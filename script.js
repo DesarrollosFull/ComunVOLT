@@ -1,4 +1,4 @@
-/* SFV Cliente · v45 · Firestore */
+/* SFV Cliente · v47 · Firestore */
 var CONFIG = { ESTADO_KEY: 'sfv_estado_v45' };
 
 var guardadoTimer = null;
@@ -276,6 +276,12 @@ function entrarAdmin() {
         });
         tab('panel');
         logArchivo('Sesión administrativa iniciada', 'ok');
+        setTimeout(function () {
+            if (!esAdmin) return;
+            if (TURY.abierto) return;
+            turyPintar('inicio');
+            abrirMascota(true);
+        }, 1600);
     }).catch(function (e) {
         if (e && e.message === 'sin-permiso') mostrarToast('Ese correo no está registrado como administrador', true);
         else if (e && e.code === 'auth/invalid-credential') mostrarToast('Correo o contraseña incorrectos', true);
@@ -1550,7 +1556,7 @@ function descargar() {
     sincronizarPaso1(false);
     var fecha = new Date().toISOString();
     var archivo = {
-        meta: { app: 'SFV Cliente', version: 'v45.0', fecha: fecha },
+        meta: { app: 'SFV Cliente', version: 'v47.0', fecha: fecha },
         proyecto: Object.assign({}, estado.proyecto, { fechaModificacion: fecha }),
         cargas: JSON.parse(JSON.stringify(estado.cargas)),
         totales: { numEquipos: estado.cargas.length, potenciaTotalW: calcularPotenciaTotal(), energiaDiariaKWh: calcularEnergiaDiaria() }
@@ -1698,7 +1704,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(function (e) { console.error(e); logArchivo('No se pudo iniciar sesión anónima', 'err'); });
 });
 
-/* ===== Asistente Tury · bienvenida en el portal ===== */
+/* ===== Asistente · bienvenida en el portal ===== */
 function abrirMascotaPortal() {
     var m = document.getElementById('mascota-portal');
     if (!m) return;
@@ -1723,12 +1729,12 @@ function alternarMascotaPortal() {
     else abrirMascotaPortal();
 }
 
-/* ===== Asistente Tury · guía interactiva ===== */
+/* ===== Asistente · guion del cliente ===== */
 var TURY = { abierto: false, tema: 'inicio', timer: null };
 
 var TURY_TEMAS = {
     inicio: {
-        titulo: 'Soy Tury, tu asistente',
+        titulo: 'Soy tu asistente',
         texto: 'Te explico qué es SFV y te acompaño paso a paso. ¿Por dónde empezamos?',
         chips: [
             { t: '¿Qué es SFV?', k: 'que_es' },
@@ -1822,22 +1828,114 @@ var TURY_TEMAS = {
     }
 };
 
+/* ===== Asistente · guion del administrador ===== */
+var TURY_TEMAS_ADMIN = {
+    inicio: {
+        titulo: 'Asistente técnico',
+        texto: function () {
+            var pend = cacheProyectos.filter(function (p) { return p.estado === 'pendiente'; }).length;
+            var kwh = cacheProyectos.reduce(function (a, p) { return a + ((p.totales && p.totales.energiaDiariaKWh) || 0); }, 0);
+            if (!cacheProyectos.length) {
+                return 'Panel técnico de Fundelec. Todavía no hay casos recibidos: cuando un cliente envíe su levantamiento aparecerá en Proyectos y aquí te aviso.';
+            }
+            return 'Panel técnico de Fundelec. Hay <b>' + cacheProyectos.length + '</b> casos en cartera, <b>' + pend + '</b> pendientes por revisar y <b>' + kwh.toFixed(2) + ' kWh/día</b> de demanda acumulada.';
+        },
+        chips: [
+            { t: 'Casos nuevos', k: 'casos' },
+            { t: 'Ver estadísticas', ir: 'estadisticas' },
+            { t: 'Cómo revisar un caso', k: 'revision' },
+            { t: 'Prioridades', k: 'prioridades' }
+        ],
+        cta: 'Ver proyectos',
+        ctaIr: 'proyectos'
+    },
+    casos: {
+        titulo: 'Casos nuevos recibidos',
+        texto: function () {
+            var pend = cacheProyectos.filter(function (p) { return p.estado === 'pendiente'; }).length;
+            if (!pend) return 'No hay casos pendientes ahora mismo: todos los levantamientos recibidos ya tienen decisión técnica.';
+            return 'Tienes <b>' + pend + '</b> caso(s) en cola de revisión. Entra en Proyectos, abre el folio y valida el levantamiento, el consumo y la ubicación antes de aprobar o rechazar.';
+        },
+        chips: [
+            { t: 'Ir a proyectos', ir: 'proyectos' },
+            { t: '¿Qué reviso primero?', k: 'prioridades' },
+            { t: 'Volver', k: 'inicio' }
+        ],
+        cta: 'Abrir proyectos',
+        ctaIr: 'proyectos'
+    },
+    revision: {
+        titulo: 'Revisión de un levantamiento',
+        texto: 'Abre el caso, contrasta equipos, potencias y horas con la visita en sitio, revisa la ubicación y las coordenadas, y deja la observación técnica antes de aprobar o rechazar. El cliente ve ese comentario en su panel y en su comprobante.',
+        chips: [
+            { t: 'Ver proyectos', ir: 'proyectos' },
+            { t: 'Volver', k: 'inicio' }
+        ],
+        cta: 'Abrir proyectos',
+        ctaIr: 'proyectos'
+    },
+    prioridades: {
+        titulo: 'Por dónde empezar',
+        texto: 'Primero los pendientes con mayor kWh/día: son los que más carga técnica y demanda acumulada representan. Aprobados y rechazados ya solo piden seguimiento.',
+        chips: [
+            { t: 'Ver estadísticas', ir: 'estadisticas' },
+            { t: 'Volver', k: 'inicio' }
+        ],
+        cta: 'Ver estadísticas',
+        ctaIr: 'estadisticas'
+    },
+    stats: {
+        titulo: 'Estadísticas de la operación',
+        texto: function () {
+            var total = cacheProyectos.length;
+            var apro = cacheProyectos.filter(function (p) { return p.estado === 'aprobado'; }).length;
+            var kwh = cacheProyectos.reduce(function (a, p) { return a + ((p.totales && p.totales.energiaDiariaKWh) || 0); }, 0);
+            return 'Casos históricos: <b>' + total + '</b>. Tasa de aprobación: <b>' + (total ? Math.round(apro / total * 100) : 0) + ' %</b>. Demanda acumulada: <b>' + kwh.toFixed(2) + ' kWh/día</b>. Los gráficos se recalculan con cada cambio de estado.';
+        },
+        chips: [
+            { t: 'Abrir estadísticas', ir: 'estadisticas' },
+            { t: 'Volver', k: 'inicio' }
+        ],
+        cta: 'Abrir estadísticas',
+        ctaIr: 'estadisticas'
+    },
+    folios: {
+        titulo: 'Folios y comprobantes',
+        texto: 'Cada caso lleva un folio único con formato SFV-AÑO-NNNN. Desde el detalle puedes emitir el PDF técnico o el comprobante para el cliente. El estado y la observación quedan registrados en el caso.',
+        chips: [
+            { t: 'Ir a proyectos', ir: 'proyectos' },
+            { t: 'Volver', k: 'inicio' }
+        ],
+        cta: 'Abrir proyectos',
+        ctaIr: 'proyectos'
+    }
+};
+
+function temasTury() { return esAdmin ? TURY_TEMAS_ADMIN : TURY_TEMAS; }
+
 function turyPintar(clave) {
-    var t = TURY_TEMAS[clave];
+    var set = temasTury();
+    var t = set[clave] || set.inicio;
     if (!t) return;
+    if (!set[clave]) clave = 'inicio';
     TURY.tema = clave;
     var tit = document.getElementById('mg-title');
     var txt = document.getElementById('mascota-txt');
     var chips = document.getElementById('mg-chips');
     var volver = document.getElementById('mg-volver');
     var cta = document.getElementById('mascota-cta');
+    var tag = document.querySelector('#mascota .mg-tag');
+    if (tag) tag.textContent = esAdmin ? 'Asistente técnico' : 'Asistente Fundelec';
     if (tit) tit.textContent = t.titulo;
-    if (txt) txt.innerHTML = t.texto;
+    if (txt) txt.innerHTML = typeof t.texto === 'function' ? t.texto() : t.texto;
     if (chips) chips.innerHTML = t.chips.map(function (c, i) {
         return '<button type="button" class="mg-chip' + (c.ir ? ' mg-chip-go' : '') + '" data-i="' + i + '">' + escapeHtml(c.t) + '</button>';
     }).join('');
     if (volver) volver.style.visibility = clave === 'inicio' ? 'hidden' : 'visible';
-    if (cta) cta.textContent = clave === 'paso2' ? 'Ir a resultados' : (clave === 'paso3' ? 'Enviar' : 'Empezar');
+    if (cta) {
+        cta.textContent = t.cta || (clave === 'paso2' ? 'Ir a resultados'
+            : (clave === 'paso3' ? 'Enviar' : (esAdmin ? 'Ver proyectos' : 'Empezar')));
+    }
 }
 
 function abrirMascota(silencioso) {
@@ -1873,16 +1971,18 @@ function turyAbrir(clave) {
 }
 
 function turyCta() {
+    var t = temasTury()[TURY.tema] || {};
+    if (t.ctaIr) { cerrarMascota(); tab(t.ctaIr); return; }
     if (TURY.tema === 'paso2') { cerrarMascota(); irPaso(3); return; }
     if (TURY.tema === 'paso3') { cerrarMascota(); enviarProyecto(); return; }
     cerrarMascota();
-    tab('proyecto');
+    tab(esAdmin ? 'proyectos' : 'proyecto');
 }
 
 document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.mg-chip') : null;
     if (!b) return;
-    var tema = TURY_TEMAS[TURY.tema];
+    var tema = temasTury()[TURY.tema];
     var c = tema && tema.chips[Number(b.dataset.i)];
     if (!c) return;
     if (c.ir) { cerrarMascota(); tab(c.ir); return; }
@@ -1919,14 +2019,15 @@ function cerrarBienvenida() {
 
 /* Avisos contextuales */
 function turySugerir(clave) {
-    if (!TURY_TEMAS[clave]) return;
-    turyPintar(clave);
+    if (!temasTury()[clave]) { turyPintar('inicio'); }
+    else turyPintar(clave);
     abrirMascota(true);
 }
 
 var _irPaso = irPaso;
 irPaso = function (n) {
     _irPaso(n);
+    if (esAdmin) return;
     if (pasoActual === 2 && estado.cargas.length === 0) turySugerir('paso2');
     if (pasoActual === 3) turySugerir('paso3');
 };
