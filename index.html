@@ -7,7 +7,7 @@
 <link rel="preload" as="image" href="assets/fondo-login.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="assets/logo-fundelec.png" fetchpriority="high">
 <link rel="preload" as="image" href="assets/mascota-fundelec.png" fetchpriority="high">
-<link rel="preload" as="image" href="assets/panel-solar.png" fetchpriority="high">
+<link rel="preload" as="video" href="assets/splash.mp4" type="video/mp4">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -16,26 +16,23 @@
 
 <!-- ===== PANTALLA DE CARGA ===== -->
 <div id="splash" class="splash" role="status" aria-live="polite">
-    <div class="splash-card">
-        <p class="sp-min">Ministerio del Poder Popular para la Energía Eléctrica</p>
-        <img class="sp-logo" src="assets/logo-fundelec.png" alt="Fundelec">
-        <h1 class="sp-title">SFV Cliente</h1>
-        <p class="sp-sub">Sistema de Dimensionamiento Fotovoltaico</p>
+    <video class="sp-video" id="sp-video" autoplay muted loop playsinline preload="auto">
+        <source src="assets/splash.mp4" type="video/mp4">
+    </video>
+    <div class="sp-velo" aria-hidden="true"></div>
 
-        <div class="sp-art">
-            <span class="sp-halo"></span>
-            <span class="sp-sun"></span>
-            <img class="sp-panel" src="assets/panel-solar.png" alt="">
-        </div>
+    <div class="sp-centro">
+        <img class="sp-logo-grande" src="assets/logo-fundelec.png" alt="Fundelec · Fundación para el Desarrollo del Servicio Eléctrico">
+        <p class="sp-centro-txt">SFV Cliente</p>
+    </div>
 
+    <div class="sp-banda">
         <div class="sp-progress">
             <div class="sp-track"><span id="sp-fill"></span></div>
             <b id="sp-pct">0%</b>
         </div>
         <p class="sp-status" id="sp-status">Cargando energía solar…</p>
         <p class="sp-step" id="sp-step">Iniciando plataforma solar…</p>
-        <span class="sp-spin"></span>
-
         <p class="sp-foot">Fundación para el Desarrollo del Servicio Eléctrico · Caracas, Venezuela</p>
     </div>
 </div>
@@ -44,38 +41,56 @@
     var s = document.getElementById('splash');
     if (!s) return;
 
-    var visto = false;
-    try { visto = sessionStorage.getItem('sfv_splash') === '1'; } catch (e) {}
-    if (visto) { if (s.parentNode) s.parentNode.removeChild(s); return; }
+    var fill = document.getElementById('sp-fill');
+    var pct  = document.getElementById('sp-pct');
+    var step = document.getElementById('sp-step');
+    var st   = document.getElementById('sp-status');
+    var vid  = document.getElementById('sp-video');
+    if (!fill || !pct || !step || !st) { if (s.parentNode) s.parentNode.removeChild(s); return; }
 
-    var t0 = Date.now();
-    var MIN_MS = 1700;
+    var DURACION = 35000;
+    var TOPE = 42000;
+    var t0 = performance.now();
     var fin = false;
+    var cargado = document.readyState === 'complete';
+
+    window.addEventListener('load', function () { cargado = true; });
 
     document.body.classList.add('cargando');
 
-    var fill = document.getElementById('sp-fill');
-    var pct = document.getElementById('sp-pct');
-    var step = document.getElementById('sp-step');
-    var st = document.getElementById('sp-status');
+    if (vid) {
+        var sinMov = false;
+        try { sinMov = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+        if (sinMov) { vid.removeAttribute('autoplay'); try { vid.pause(); } catch (e) {} }
+        else {
+            var ralentizar = function () { try { vid.playbackRate = 0.8; } catch (e) {} };
+            ralentizar();
+            vid.addEventListener('loadedmetadata', ralentizar, { once: true });
+        }
+        vid.addEventListener('playing', function () { vid.classList.add('listo'); }, { once: true });
+        var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
 
     var pasos = [
-        [0, 'Iniciando plataforma solar…'],
-        [20, 'Cargando catálogo de equipos…'],
-        [44, 'Preparando módulo de dimensionamiento…'],
-        [66, 'Verificando conexión con el panel técnico…'],
-        [85, 'Sincronizando estilos y recursos…'],
-        [96, 'Listo para comenzar.']
+        [0,  'Iniciando plataforma solar…'],
+        [10, 'Cargando catálogo de equipos…'],
+        [24, 'Preparando módulo de dimensionamiento…'],
+        [40, 'Verificando conexión con el panel técnico…'],
+        [57, 'Sincronizando estilos y recursos…'],
+        [74, 'Optimizando cálculo fotovoltaico…'],
+        [90, 'Listo para comenzar.']
     ];
 
-    var v = 0;
     var i = 0;
-    var t;
+    var ultimoPct = -1;
 
-    function pintar(n) {
-        v = Math.min(100, Math.max(0, n));
-        fill.style.width = v + '%';
-        pct.textContent = Math.round(v) + '%';
+    function ease(t) { return t * t * (3 - 2 * t); }
+
+    function pintar(v) {
+        v = Math.min(99.4, Math.max(0, v));
+        fill.style.width = v.toFixed(2) + '%';
+        var n = Math.round(v);
+        if (n !== ultimoPct) { pct.textContent = n + '%'; ultimoPct = n; }
         while (i < pasos.length - 1 && v >= pasos[i + 1][0]) i++;
         step.textContent = pasos[i][1];
     }
@@ -83,31 +98,30 @@
     function terminar() {
         if (fin) return;
         fin = true;
-        clearInterval(t);
         fill.style.width = '100%';
         pct.textContent = '100%';
         st.textContent = 'Energía lista';
         step.textContent = 'Abriendo SFV Cliente…';
-        try { sessionStorage.setItem('sfv_splash', '1'); } catch (e) {}
         setTimeout(function () {
             s.classList.add('oculto');
             document.body.classList.remove('cargando');
-            setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 520);
-        }, 380);
+            setTimeout(function () {
+                if (vid) { try { vid.pause(); } catch (e) {} }
+                if (s.parentNode) s.parentNode.removeChild(s);
+            }, 900);
+        }, 900);
+    }
+
+    function frame(now) {
+        if (fin) return;
+        var el = now - t0;
+        pintar(ease(Math.min(1, el / DURACION)) * 99.4);
+        if ((el >= DURACION && cargado) || el >= TOPE) { terminar(); return; }
+        requestAnimationFrame(frame);
     }
 
     pintar(0);
-    t = setInterval(function () {
-        if (fin) return;
-        pintar(v + Math.max(0.9, (100 - v) * 0.14));
-        if (v >= 99.2) terminar();
-    }, 100);
-
-    window.addEventListener('load', function () {
-        setTimeout(terminar, Math.max(0, MIN_MS - (Date.now() - t0)));
-    });
-    setTimeout(terminar, 4500);
-    s.addEventListener('click', terminar);
+    requestAnimationFrame(frame);
 })();
 </script>
 
@@ -175,9 +189,6 @@
                     </a>
                     <a class="soc fb" href="https://www.facebook.com/fundelecvzla" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>
-                    </a>
-                    <a class="soc yt" href="https://www.youtube.com/@fundelecvzla" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
                     </a>
                     <a class="soc ig" href="https://www.instagram.com/fundelecvzla/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 3.29A6.55 6.55 0 1 0 12 18.55 6.55 6.55 0 0 0 12 5.45zm0 10.81a4.26 4.26 0 1 1 0-8.52 4.26 4.26 0 0 1 0 8.52zm8.34-11.07a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0z"/></svg>
@@ -879,9 +890,6 @@
                     </a>
                     <a class="soc fb" href="https://www.facebook.com/fundelecvzla" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>
-                    </a>
-                    <a class="soc yt" href="https://www.youtube.com/@fundelecvzla" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
                     </a>
                     <a class="soc ig" href="https://www.instagram.com/fundelecvzla/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 3.29A6.55 6.55 0 1 0 12 18.55 6.55 6.55 0 0 0 12 5.45zm0 10.81a4.26 4.26 0 1 1 0-8.52 4.26 4.26 0 0 1 0 8.52zm8.34-11.07a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0z"/></svg>
