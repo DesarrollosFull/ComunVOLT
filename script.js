@@ -138,12 +138,17 @@ function animarLetras(el, base) {
     if (!el) return;
     var txt = el.getAttribute('data-texto') || el.textContent || '';
     el.setAttribute('data-texto', txt);
-    var out = '';
-    for (var i = 0; i < txt.length; i++) {
-        var ch = txt.charAt(i);
-        if (ch === ' ') { out += '<span class="sp">&nbsp;</span>'; continue; }
-        out += '<span style="animation-delay:' + ((base || 0) + i * 20) + 'ms">' + escapeHtml(ch) + '</span>';
-    }
+    var palabras = txt.split(' ');
+    var idx = 0;
+    var out = palabras.map(function (pal) {
+        var letras = '';
+        for (var i = 0; i < pal.length; i++) {
+            letras += '<span class="lt" style="animation-delay:' + ((base || 0) + idx * 20) + 'ms">' + escapeHtml(pal.charAt(i)) + '</span>';
+            idx++;
+        }
+        idx++;
+        return '<span class="pal">' + letras + '</span>';
+    }).join(' ');
     el.innerHTML = out;
     el.classList.add('anim-letras');
 }

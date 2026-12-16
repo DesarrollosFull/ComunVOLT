@@ -232,8 +232,8 @@ body.plegado .deco-solar{left:80px}
 .portal-sub{margin-bottom:16px}
 
 /* letras animadas */
-.anim-letras span{display:inline-block;opacity:0;transform:translateY(10px);animation:letraEntra .36s cubic-bezier(.2,.7,.3,1) forwards}
-.anim-letras span.sp{transform:none;animation:none;opacity:1}
+.anim-letras .pal{display:inline-block;white-space:nowrap}
+.anim-letras .lt{display:inline-block;opacity:0;transform:translateY(10px);animation:letraEntra .36s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes letraEntra{to{opacity:1;transform:none}}
 
 .portal-sum{list-style:none;display:grid;gap:8px;margin-bottom:20px}
@@ -1078,7 +1078,7 @@ input[type=range]{accent-color:var(--teal);padding:0;height:26px;border:0;backgr
   .auth-art::after,.auth-list li::before,.auth-id,.auth-art-img{animation:none}
   .auth-art-inner > *,.auth-art h1,.auth-form-side{animation:none}
   .auth-art-bg{transition:none;animation:none}
-  .anim-letras span{opacity:1;transform:none;animation:none}
+  .anim-letras .lt{opacity:1;transform:none;animation:none}
   .ps-line{opacity:1}
   .deco-solar,.ds-sol,.ds-panel,.ds-glow,.mascota-portal{animation:none;opacity:1}
 }
