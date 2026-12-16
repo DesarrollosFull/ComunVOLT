@@ -839,6 +839,38 @@ function agregarEquipo(id) {
     actualizarResumenArchivo();
 }
 
+function agregarEquipoPersonalizado() {
+    var nomEl = document.getElementById('eq-custom-nombre');
+    var potEl = document.getElementById('eq-custom-w');
+    if (!nomEl || !potEl) return;
+    var nombre = nomEl.value.trim();
+    var pot = parseFloat(potEl.value);
+    if (!nombre) {
+        mostrarToast('Escribe el nombre del equipo', true);
+        nomEl.focus();
+        return;
+    }
+    if (!pot || pot <= 0) {
+        mostrarToast('Indica la potencia en vatios (W)', true);
+        potEl.focus();
+        return;
+    }
+    estado.cargas.push({
+        cat: 'otro',
+        nombre: nombre,
+        cant: 1,
+        pot: Math.max(1, Math.round(pot)),
+        horas: 2,
+        dias: 7
+    });
+    nomEl.value = '';
+    potEl.value = '';
+    renderCargas();
+    autoGuardar();
+    actualizarResumenArchivo();
+    mostrarToast('Equipo agregado: ' + nombre);
+}
+
 // ============ CÁLCULOS ============
 function calcularPotenciaTotal() {
     return estado.cargas.reduce(function (a, c) { return a + (c.cant * c.pot); }, 0);
@@ -2077,6 +2109,7 @@ window.cerrarMapa = cerrarMapa;
 window.buscarLugar = buscarLugar;
 window.usarPuntoMapa = usarPuntoMapa;
 window.agregarEquipo = agregarEquipo;
+window.agregarEquipoPersonalizado = agregarEquipoPersonalizado;
 window.setCarga = setCarga;
 window.eliminarCarga = eliminarCarga;
 window.limpiarCargas = limpiarCargas;

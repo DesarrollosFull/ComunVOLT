@@ -7,7 +7,6 @@
 <link rel="preload" as="image" href="assets/fondo-login.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="assets/logo-fundelec.png" fetchpriority="high">
 <link rel="preload" as="image" href="assets/mascota-fundelec.png" fetchpriority="high">
-<link rel="preload" as="video" href="assets/splash.mp4" type="video/mp4">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -150,7 +149,7 @@
         <div class="auth-box">
             <p class="eyebrow">Acceso</p>
             <h2 class="portal-title anim-letras">¿Conoces nuestra plataforma y para qué sirve?</h2>
-            <p class="muted portal-sub anim-letras">Deja de adivinar cuánta energía necesitas. Mide tus equipos, obtén tu sistema solar y recibe respuesta técnica con un folio real de Fundelec. Gratis y sin crear cuenta.</p>
+            <p class="muted portal-sub anim-letras">Calcula el consumo de los equipos y dimensiona tu sistema fotovoltaico.</p>
 
             <ul class="portal-sum">
                 <li class="ps-line">Mide el consumo real de tu casa o negocio</li>
@@ -336,8 +335,7 @@
                             <p class="muted" id="d-sub">Arma el levantamiento en tres pasos y envíalo al equipo técnico.</p>
                         </div>
                         <div class="hero-actions">
-                            <button type="button" class="btn btn-ghost" onclick="tab('proyecto')">Datos del proyecto</button>
-                            <button type="button" class="btn btn-primary" onclick="tab('calculadora')">Abrir calculadora</button>
+                            <button type="button" class="btn btn-ghost" onclick="tab('proyecto')">Ingresar Datos del proyecto</button>
                         </div>
                     </div>
 
@@ -637,6 +635,15 @@
                             </div>
 
                             <div class="cat-grid" id="catalogo"></div>
+
+                            <div class="custom-eq">
+                                <label class="custom-eq-label" for="eq-custom-nombre">¿No está en la lista? Agrégalo manualmente</label>
+                                <div class="custom-eq-row">
+                                    <input type="text" id="eq-custom-nombre" placeholder="Nombre del equipo (ej: Licuadora)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarEquipoPersonalizado();}">
+                                    <input type="number" id="eq-custom-w" min="1" placeholder="Potencia (W)" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarEquipoPersonalizado();}">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="agregarEquipoPersonalizado()">+ Agregar</button>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="card">
