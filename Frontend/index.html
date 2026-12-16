@@ -6,10 +6,123 @@
 <title>SFV Cliente · Fundelec</title>
 <link rel="preload" as="image" href="assets/fondo-login.jpg" fetchpriority="high">
 <link rel="preload" as="image" href="assets/logo-fundelec.png" fetchpriority="high">
+<link rel="preload" as="image" href="assets/mascota-fundelec.png" fetchpriority="high">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 </head>
 <body>
+
+<!-- ===== PANTALLA DE CARGA ===== -->
+<div id="splash" class="splash" role="status" aria-live="polite">
+    <video class="sp-video" id="sp-video" autoplay muted loop playsinline preload="auto">
+        <source src="assets/splash.mp4" type="video/mp4">
+    </video>
+    <div class="sp-velo" aria-hidden="true"></div>
+
+    <div class="sp-centro">
+        <img class="sp-logo-grande" src="assets/logo-fundelec.png" alt="Fundelec · Fundación para el Desarrollo del Servicio Eléctrico">
+        <p class="sp-centro-txt">SFV Cliente</p>
+    </div>
+
+    <div class="sp-banda">
+        <div class="sp-progress">
+            <div class="sp-track"><span id="sp-fill"></span></div>
+            <b id="sp-pct">0%</b>
+        </div>
+        <p class="sp-status" id="sp-status">Cargando energía solar…</p>
+        <p class="sp-step" id="sp-step">Iniciando plataforma solar…</p>
+        <p class="sp-foot">Fundación para el Desarrollo del Servicio Eléctrico · Caracas, Venezuela</p>
+    </div>
+</div>
+<script>
+(function () {
+    var s = document.getElementById('splash');
+    if (!s) return;
+
+    var fill = document.getElementById('sp-fill');
+    var pct  = document.getElementById('sp-pct');
+    var step = document.getElementById('sp-step');
+    var st   = document.getElementById('sp-status');
+    var vid  = document.getElementById('sp-video');
+    if (!fill || !pct || !step || !st) { if (s.parentNode) s.parentNode.removeChild(s); return; }
+
+    var DURACION = 35000;
+    var TOPE = 42000;
+    var t0 = performance.now();
+    var fin = false;
+    var cargado = document.readyState === 'complete';
+
+    window.addEventListener('load', function () { cargado = true; });
+
+    document.body.classList.add('cargando');
+
+    if (vid) {
+        var sinMov = false;
+        try { sinMov = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+        if (sinMov) { vid.removeAttribute('autoplay'); try { vid.pause(); } catch (e) {} }
+        else {
+            var ralentizar = function () { try { vid.playbackRate = 0.8; } catch (e) {} };
+            ralentizar();
+            vid.addEventListener('loadedmetadata', ralentizar, { once: true });
+        }
+        vid.addEventListener('playing', function () { vid.classList.add('listo'); }, { once: true });
+        var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
+
+    var pasos = [
+        [0,  'Iniciando plataforma solar…'],
+        [10, 'Cargando catálogo de equipos…'],
+        [24, 'Preparando módulo de dimensionamiento…'],
+        [40, 'Verificando conexión con el panel técnico…'],
+        [57, 'Sincronizando estilos y recursos…'],
+        [74, 'Optimizando cálculo fotovoltaico…'],
+        [90, 'Listo para comenzar.']
+    ];
+
+    var i = 0;
+    var ultimoPct = -1;
+
+    function ease(t) { return t * t * (3 - 2 * t); }
+
+    function pintar(v) {
+        v = Math.min(99.4, Math.max(0, v));
+        fill.style.width = v.toFixed(2) + '%';
+        var n = Math.round(v);
+        if (n !== ultimoPct) { pct.textContent = n + '%'; ultimoPct = n; }
+        while (i < pasos.length - 1 && v >= pasos[i + 1][0]) i++;
+        step.textContent = pasos[i][1];
+    }
+
+    function terminar() {
+        if (fin) return;
+        fin = true;
+        fill.style.width = '100%';
+        pct.textContent = '100%';
+        st.textContent = 'Energía lista';
+        step.textContent = 'Abriendo SFV Cliente…';
+        setTimeout(function () {
+            s.classList.add('oculto');
+            document.body.classList.remove('cargando');
+            setTimeout(function () {
+                if (vid) { try { vid.pause(); } catch (e) {} }
+                if (s.parentNode) s.parentNode.removeChild(s);
+            }, 900);
+        }, 900);
+    }
+
+    function frame(now) {
+        if (fin) return;
+        var el = now - t0;
+        pintar(ease(Math.min(1, el / DURACION)) * 99.4);
+        if ((el >= DURACION && cargado) || el >= TOPE) { terminar(); return; }
+        requestAnimationFrame(frame);
+    }
+
+    pintar(0);
+    requestAnimationFrame(frame);
+})();
+</script>
 
 <!-- ============ PORTAL ============ -->
 <div id="portal" class="auth-screen">
@@ -36,12 +149,12 @@
         <div class="auth-box">
             <p class="eyebrow">Acceso</p>
             <h2 class="portal-title anim-letras">¿Conoces nuestra plataforma y para qué sirve?</h2>
-            <p class="muted portal-sub anim-letras">Deja de adivinar cuánta energía necesitas. Mide tus equipos, obtén tu sistema solar y recibe respuesta técnica con un folio real de Fundelec. Gratis y sin crear cuenta.</p>
+            <p class="muted portal-sub anim-letras">Calcula el consumo de los equipos y dimensiona tu sistema fotovoltaico.</p>
 
             <ul class="portal-sum">
                 <li class="ps-line">Mide el consumo real de tu casa o negocio</li>
                 <li class="ps-line">Calcula paneles, baterías e inversor en segundos</li>
-                <li class="ps-line">Recibe el estado de tu caso por folio</li>
+                <li class="ps-line">Recibe el estado de tu caso</li>
             </ul>
 
             <button type="button" class="portal-btn primary" onclick="entrarCliente()">
@@ -79,12 +192,32 @@
                     <a class="soc ig" href="https://www.instagram.com/fundelecvzla/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 3.29A6.55 6.55 0 1 0 12 18.55 6.55 6.55 0 0 0 12 5.45zm0 10.81a4.26 4.26 0 1 1 0-8.52 4.26 4.26 0 0 1 0 8.52zm8.34-11.07a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0z"/></svg>
                     </a>
+                    <a class="soc th" href="https://www.threads.net/@fundelecvzla" target="_blank" rel="noopener noreferrer" aria-label="Threads">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.19 24h-.01c-3.58-.02-6.33-1.21-8.18-3.51C2.35 18.44 1.5 15.59 1.47 12.01v-.02c.03-3.58.88-6.43 2.53-8.48C5.85 1.21 8.6.02 12.18 0h.01c2.75.02 5.04.73 6.83 2.1 1.68 1.29 2.86 3.13 3.51 5.47l-2.04.57c-1.1-3.96-3.9-5.98-8.3-6.02-2.91.02-5.11.94-6.54 2.72-1.36 1.67-2.05 4.08-2.08 7.16.03 3.09.72 5.5 2.06 7.16 1.43 1.78 3.63 2.7 6.54 2.72 2.62-.02 4.36-.63 5.8-2.05 1.65-1.61 1.62-3.59 1.09-4.8-.31-.71-.87-1.3-1.63-1.75-.19 1.35-.62 2.45-1.28 3.27-.89 1.1-2.14 1.7-3.73 1.79-1.2.07-2.36-.22-3.26-.8-1.06-.69-1.69-1.74-1.75-2.96-.07-1.19.41-2.29 1.33-3.08.88-.76 2.12-1.21 3.58-1.29a13.85 13.85 0 0 1 3.02.14c-.13-.74-.38-1.33-.75-1.76-.51-.59-1.31-.88-2.36-.89h-.03c-.84 0-1.99.23-2.72 1.32L7.73 7.85c.98-1.45 2.57-2.26 4.48-2.26h.04c3.19.02 5.1 1.98 5.29 5.39.11.05.22.09.32.14 1.49.7 2.58 1.76 3.15 3.07.8 1.82.87 4.79-1.55 7.16-1.85 1.81-4.09 2.63-7.28 2.65zm1-11.69c-.24 0-.49.01-.74.02-1.84.1-2.98.95-2.92 2.14.07 1.26 1.45 1.84 2.78 1.77 1.22-.07 2.82-.54 3.09-3.71a10.5 10.5 0 0 0-2.21-.22z"/></svg>
+                    </a>
                     <a class="soc tt" href="https://www.tiktok.com/@fundelec_vzla" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A5.6 5.6 0 0 1 15.3 2h-3.1v13.2a2.7 2.7 0 1 1-1.94-2.59V9.46a5.8 5.8 0 1 0 4.6 5.68V8.9a8.7 8.7 0 0 0 4.6 1.34V7.14a5.6 5.6 0 0 1-2.86-1.32z"/></svg>
                     </a>
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- ===== ASISTENTE · BIENVENIDA EN EL PORTAL ===== -->
+    <div class="mascota-portal" id="mascota-portal">
+        <div class="mp-globo">
+            <button type="button" class="mg-cerrar" onclick="cerrarMascotaPortal()" aria-label="Cerrar">✕</button>
+            <span class="mg-tag">Asistente Fundelec</span>
+            <h4 class="mg-title">Bienvenido a SFV</h4>
+            <p>Qué gusto tenerte aquí. Soy tu asistente y te acompaño a medir el consumo de tu inmueble y a calcular el sistema solar que lo cubre. Gratis y sin crear cuenta.</p>
+            <div class="mp-foot">
+                <button type="button" class="mg-cta" onclick="entrarCliente()">Empezar</button>
+            </div>
+        </div>
+        <button type="button" class="mascota-bot" onclick="alternarMascotaPortal()" aria-label="Abrir asistente" aria-expanded="false">
+            <span class="mascota-halo"></span>
+            <img class="mascota-img" src="assets/mascota-fundelec.png" alt="Asistente de Fundelec">
+        </button>
     </div>
 </div>
 
@@ -177,6 +310,22 @@
             <section id="panel" class="tab activo">
 
                 <div class="cliente-only">
+
+                    <div class="bienvenida" id="bienvenida" style="display:none">
+                        <img class="bw-img" src="assets/mascota-fundelec.png" alt="Asistente de Fundelec">
+                        <div class="bw-txt">
+                            <p class="eyebrow">Bienvenida</p>
+                            <h2 id="bw-titulo">Bienvenidos a SFV de Fundelec</h2>
+                            <p id="bw-texto">Aquí medimos el consumo real de tu inmueble y calculamos el sistema solar que lo cubre: paneles, baterías e inversor. Son tres pasos y todo queda con folio ante el equipo técnico.</p>
+                            <div class="bw-acc">
+                                <button type="button" class="btn btn-primary" onclick="tab('calculadora')">Empezar ahora</button>
+                                <button type="button" class="btn btn-ghost" onclick="turyAbrir('que_es')">¿Cómo funciona?</button>
+                                <button type="button" class="btn btn-ghost" onclick="tab('mis')">Mis envíos</button>
+                            </div>
+                        </div>
+                        <button type="button" class="bw-x" onclick="cerrarBienvenida()" aria-label="Cerrar bienvenida">✕</button>
+                    </div>
+
                     <div id="estado-banner" class="estado-banner" style="display:none"></div>
 
                     <div class="hero">
@@ -186,8 +335,7 @@
                             <p class="muted" id="d-sub">Arma el levantamiento en tres pasos y envíalo al equipo técnico.</p>
                         </div>
                         <div class="hero-actions">
-                            <button type="button" class="btn btn-primary" onclick="tab('calculadora')">Abrir calculadora</button>
-                            <button type="button" class="btn btn-ghost" onclick="tab('proyecto')">Datos del proyecto</button>
+                            <button type="button" class="btn btn-ghost" onclick="tab('proyecto')">Ingresar Datos del proyecto</button>
                         </div>
                     </div>
 
@@ -487,6 +635,15 @@
                             </div>
 
                             <div class="cat-grid" id="catalogo"></div>
+
+                            <div class="custom-eq">
+                                <label class="custom-eq-label" for="eq-custom-nombre">¿No está en la lista? Agrégalo manualmente</label>
+                                <div class="custom-eq-row">
+                                    <input type="text" id="eq-custom-nombre" placeholder="Nombre del equipo (ej: Licuadora)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarEquipoPersonalizado();}">
+                                    <input type="number" id="eq-custom-w" min="1" placeholder="Potencia (W)" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarEquipoPersonalizado();}">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="agregarEquipoPersonalizado()">+ Agregar</button>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="card">
@@ -744,6 +901,9 @@
                     <a class="soc ig" href="https://www.instagram.com/fundelecvzla/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 3.29A6.55 6.55 0 1 0 12 18.55 6.55 6.55 0 0 0 12 5.45zm0 10.81a4.26 4.26 0 1 1 0-8.52 4.26 4.26 0 0 1 0 8.52zm8.34-11.07a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0z"/></svg>
                     </a>
+                    <a class="soc th" href="https://www.threads.net/@fundelecvzla" target="_blank" rel="noopener noreferrer" aria-label="Threads">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.19 24h-.01c-3.58-.02-6.33-1.21-8.18-3.51C2.35 18.44 1.5 15.59 1.47 12.01v-.02c.03-3.58.88-6.43 2.53-8.48C5.85 1.21 8.6.02 12.18 0h.01c2.75.02 5.04.73 6.83 2.1 1.68 1.29 2.86 3.13 3.51 5.47l-2.04.57c-1.1-3.96-3.9-5.98-8.3-6.02-2.91.02-5.11.94-6.54 2.72-1.36 1.67-2.05 4.08-2.08 7.16.03 3.09.72 5.5 2.06 7.16 1.43 1.78 3.63 2.7 6.54 2.72 2.62-.02 4.36-.63 5.8-2.05 1.65-1.61 1.62-3.59 1.09-4.8-.31-.71-.87-1.3-1.63-1.75-.19 1.35-.62 2.45-1.28 3.27-.89 1.1-2.14 1.7-3.73 1.79-1.2.07-2.36-.22-3.26-.8-1.06-.69-1.69-1.74-1.75-2.96-.07-1.19.41-2.29 1.33-3.08.88-.76 2.12-1.21 3.58-1.29a13.85 13.85 0 0 1 3.02.14c-.13-.74-.38-1.33-.75-1.76-.51-.59-1.31-.88-2.36-.89h-.03c-.84 0-1.99.23-2.72 1.32L7.73 7.85c.98-1.45 2.57-2.26 4.48-2.26h.04c3.19.02 5.1 1.98 5.29 5.39.11.05.22.09.32.14 1.49.7 2.58 1.76 3.15 3.07.8 1.82.87 4.79-1.55 7.16-1.85 1.81-4.09 2.63-7.28 2.65zm1-11.69c-.24 0-.49.01-.74.02-1.84.1-2.98.95-2.92 2.14.07 1.26 1.45 1.84 2.78 1.77 1.22-.07 2.82-.54 3.09-3.71a10.5 10.5 0 0 0-2.21-.22z"/></svg>
+                    </a>
                     <a class="soc tt" href="https://www.tiktok.com/@fundelec_vzla" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A5.6 5.6 0 0 1 15.3 2h-3.1v13.2a2.7 2.7 0 1 1-1.94-2.59V9.46a5.8 5.8 0 1 0 4.6 5.68V8.9a8.7 8.7 0 0 0 4.6 1.34V7.14a5.6 5.6 0 0 1-2.86-1.32z"/></svg>
                     </a>
@@ -753,9 +913,37 @@
         </div>
     </main>
 
+    <!-- ===== DECORACIÓN SOLAR ===== -->
+    <div class="deco-solar" aria-hidden="true">
+        <span class="ds-glow"></span>
+        <div class="ds-layer ds-sol"></div>
+        <div class="ds-layer ds-panel"></div>
+    </div>
+
     <a class="fab-wa" href="https://wa.me/584166153881" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.09 3.19 5.06 4.47.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.02a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.35c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.2-8.24 8.2z"/></svg>
     </a>
+
+    <!-- ===== ASISTENTE ===== -->
+    <div class="mascota" id="mascota">
+        <div class="mascota-globo" id="mascota-globo" role="dialog" aria-labelledby="mg-title">
+            <button type="button" class="mg-cerrar" onclick="cerrarMascota()" aria-label="Cerrar">✕</button>
+            <span class="mg-tag">Asistente Fundelec</span>
+            <h4 class="mg-title" id="mg-title">Asistente</h4>
+            <p id="mascota-txt">Te explico qué hace SFV y te llevo paso a paso.</p>
+            <div class="mg-chips" id="mg-chips"></div>
+            <div class="mg-foot">
+                <button type="button" class="mg-volver" id="mg-volver" onclick="turyPintar('inicio')">◀ Volver</button>
+                <button type="button" class="mg-cta" onclick="turyCta()" id="mascota-cta">Empezar</button>
+            </div>
+        </div>
+
+        <button type="button" class="mascota-bot" onclick="alternarMascota()" aria-label="Abrir asistente" aria-expanded="false" id="mascota-bot">
+            <span class="mascota-halo"></span>
+            <img class="mascota-img" src="assets/mascota-fundelec.png" alt="Asistente de Fundelec" loading="lazy" decoding="async">
+            <span class="mascota-sombra"></span>
+        </button>
+    </div>
 </div>
 
 <!-- ===== LOGIN ADMIN ===== -->
