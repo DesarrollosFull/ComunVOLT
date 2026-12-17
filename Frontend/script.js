@@ -1709,6 +1709,8 @@ window.addEventListener('afterprint', function () {
 });
 
 window.addEventListener('error', function (ev) {
+    if (!ev.filename || ev.filename.indexOf(location.origin) !== 0) return;
+    if (/window\.__firefox__/i.test(ev.message || '')) return;
     var b = document.getElementById('js-error');
     if (!b) {
         b = document.createElement('div');
@@ -1732,13 +1734,15 @@ document.addEventListener('DOMContentLoaded', function () {
         setTimeout(function () { abrirMascotaPortal(); }, 1600);
     }
 
-    FB_ONLINE = fbInit();
+    FB_ONLINE = (typeof fbInit === 'function') ? fbInit() : false;
     if (!FB_ONLINE) {
-        mostrarToast('Firebase sin configurar: modo local', true);
+        mostrarToast('Sin conexión con Firebase: modo local', true);
         return;
     }
-    fbAnonimo().then(function () { logArchivo('Sesión anónima lista', 'ok'); })
-        .catch(function (e) { console.error(e); logArchivo('No se pudo iniciar sesión anónima', 'err'); });
+    if (typeof fbAnonimo === 'function') {
+        fbAnonimo().then(function () { logArchivo('Sesión anónima lista', 'ok'); })
+            .catch(function (e) { console.error(e); logArchivo('No se pudo iniciar sesión anónima', 'err'); });
+    }
 });
 
 /* ===== Asistente · bienvenida en el portal ===== */
