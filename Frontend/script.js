@@ -1,4 +1,4 @@
-/* SFV Cliente · v47 · Firestore */
+/* SFV Cliente · v48 · Firestore */
 var CONFIG = { ESTADO_KEY: 'sfv_estado_v45' };
 
 var guardadoTimer = null;
@@ -379,7 +379,7 @@ function consultarEstado() {
 }
 
 // ============ NAVEGACIÓN ============
-var TITULOS = { panel: 'Panel', proyecto: 'Proyecto', calculadora: 'Calculadora', mis: 'Mis envíos', archivo: 'Archivo', proyectos: 'Proyectos', estadisticas: 'Estadísticas' };
+var TITULOS = { panel: 'Panel', proyecto: 'Ingresar Datos del Usuario', calculadora: 'Calculadora', mis: 'Mis envíos', archivo: 'Archivo', proyectos: 'Proyectos', estadisticas: 'Estadísticas' };
 
 function tab(id, btn) {
     document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('activo'); });
@@ -905,7 +905,6 @@ function renderDashboard() {
     set('d-pot', potT + ' W');
     set('d-energia', eD.toFixed(2) + ' kWh');
     set('d-mensual', (eD * 30).toFixed(2) + ' kWh');
-    set('d-costo', '$' + (eD * 30 * (estado.proyecto.tarifa || 0.15)).toFixed(2));
 
     var nb = document.getElementById('nav-eq-count');
     if (nb) nb.textContent = String(estado.cargas.length);
@@ -1593,7 +1592,7 @@ function descargar() {
     sincronizarPaso1(false);
     var fecha = new Date().toISOString();
     var archivo = {
-        meta: { app: 'SFV Cliente', version: 'v47.0', fecha: fecha },
+        meta: { app: 'SFV Cliente', version: 'v48.0', fecha: fecha },
         proyecto: Object.assign({}, estado.proyecto, { fechaModificacion: fecha }),
         cargas: JSON.parse(JSON.stringify(estado.cargas)),
         totales: { numEquipos: estado.cargas.length, potenciaTotalW: calcularPotenciaTotal(), energiaDiariaKWh: calcularEnergiaDiaria() }
@@ -1877,61 +1876,61 @@ var TURY_TEMAS_ADMIN = {
             var pend = cacheProyectos.filter(function (p) { return p.estado === 'pendiente'; }).length;
             var kwh = cacheProyectos.reduce(function (a, p) { return a + ((p.totales && p.totales.energiaDiariaKWh) || 0); }, 0);
             if (!cacheProyectos.length) {
-                return 'Panel técnico de Fundelec. Todavía no hay casos recibidos: cuando un cliente envíe su levantamiento aparecerá en Proyectos y aquí te aviso.';
+                return 'Panel técnico · Fundelec. No se registran levantamientos en cola. Cuando ingrese una nueva solicitud, podrá auditarla desde Proyectos.';
             }
-            return 'Panel técnico de Fundelec. Hay <b>' + cacheProyectos.length + '</b> casos en cartera, <b>' + pend + '</b> pendientes por revisar y <b>' + kwh.toFixed(2) + ' kWh/día</b> de demanda acumulada.';
+            return 'Panel técnico · Fundelec. Cartera actual: <b>' + cacheProyectos.length + '</b> expediente(s), <b>' + pend + '</b> pendiente(s) de dictamen y <b>' + kwh.toFixed(2) + ' kWh/día</b> de demanda acumulada.';
         },
         chips: [
-            { t: 'Casos nuevos', k: 'casos' },
-            { t: 'Ver estadísticas', ir: 'estadisticas' },
-            { t: 'Cómo revisar un caso', k: 'revision' },
-            { t: 'Prioridades', k: 'prioridades' }
+            { t: 'Cola de revisión', k: 'casos' },
+            { t: 'Indicadores', ir: 'estadisticas' },
+            { t: 'Protocolo de revisión', k: 'revision' },
+            { t: 'Criterios de prioridad', k: 'prioridades' }
         ],
-        cta: 'Ver proyectos',
+        cta: 'Abrir proyectos',
         ctaIr: 'proyectos'
     },
     casos: {
-        titulo: 'Casos nuevos recibidos',
+        titulo: 'Solicitudes pendientes',
         texto: function () {
             var pend = cacheProyectos.filter(function (p) { return p.estado === 'pendiente'; }).length;
-            if (!pend) return 'No hay casos pendientes ahora mismo: todos los levantamientos recibidos ya tienen decisión técnica.';
-            return 'Tienes <b>' + pend + '</b> caso(s) en cola de revisión. Entra en Proyectos, abre el folio y valida el levantamiento, el consumo y la ubicación antes de aprobar o rechazar.';
+            if (!pend) return 'Sin expedientes pendientes. La totalidad de los levantamientos recibidos cuenta con dictamen técnico registrado.';
+            return 'Se encuentran <b>' + pend + '</b> expediente(s) en espera de evaluación. Acceda a Proyectos para validar el perfil de carga, la demanda energética y las coordenadas antes de emitir dictamen.';
         },
         chips: [
             { t: 'Ir a proyectos', ir: 'proyectos' },
-            { t: '¿Qué reviso primero?', k: 'prioridades' },
+            { t: 'Criterios de prioridad', k: 'prioridades' },
             { t: 'Volver', k: 'inicio' }
         ],
         cta: 'Abrir proyectos',
         ctaIr: 'proyectos'
     },
     revision: {
-        titulo: 'Revisión de un levantamiento',
-        texto: 'Abre el caso, contrasta equipos, potencias y horas con la visita en sitio, revisa la ubicación y las coordenadas, y deja la observación técnica antes de aprobar o rechazar. El cliente ve ese comentario en su panel y en su comprobante.',
+        titulo: 'Protocolo de evaluación técnica',
+        texto: 'Verifique la consistencia de potencias nominales, factores de uso y horas diarias frente al levantamiento en sitio; confirme la geolocalización y documente el dictamen técnico antes de aprobar o rechazar. La observación emitida quedará reflejada en el comprobante del solicitante.',
         chips: [
-            { t: 'Ver proyectos', ir: 'proyectos' },
+            { t: 'Ir a proyectos', ir: 'proyectos' },
             { t: 'Volver', k: 'inicio' }
         ],
         cta: 'Abrir proyectos',
         ctaIr: 'proyectos'
     },
     prioridades: {
-        titulo: 'Por dónde empezar',
-        texto: 'Primero los pendientes con mayor kWh/día: son los que más carga técnica y demanda acumulada representan. Aprobados y rechazados ya solo piden seguimiento.',
+        titulo: 'Criterios de priorización',
+        texto: 'Se recomienda atender primero los expedientes pendientes con mayor demanda energética diaria (kWh/día), por su mayor impacto en dimensionamiento de generación, almacenamiento y protecciones. Los casos dictaminados requieren únicamente seguimiento.',
         chips: [
-            { t: 'Ver estadísticas', ir: 'estadisticas' },
+            { t: 'Ver indicadores', ir: 'estadisticas' },
             { t: 'Volver', k: 'inicio' }
         ],
-        cta: 'Ver estadísticas',
+        cta: 'Ver indicadores',
         ctaIr: 'estadisticas'
     },
     stats: {
-        titulo: 'Estadísticas de la operación',
+        titulo: 'Indicadores de gestión',
         texto: function () {
             var total = cacheProyectos.length;
             var apro = cacheProyectos.filter(function (p) { return p.estado === 'aprobado'; }).length;
             var kwh = cacheProyectos.reduce(function (a, p) { return a + ((p.totales && p.totales.energiaDiariaKWh) || 0); }, 0);
-            return 'Casos históricos: <b>' + total + '</b>. Tasa de aprobación: <b>' + (total ? Math.round(apro / total * 100) : 0) + ' %</b>. Demanda acumulada: <b>' + kwh.toFixed(2) + ' kWh/día</b>. Los gráficos se recalculan con cada cambio de estado.';
+            return 'Expedientes históricos: <b>' + total + '</b>. Tasa de aprobación: <b>' + (total ? Math.round(apro / total * 100) : 0) + ' %</b>. Demanda acumulada: <b>' + kwh.toFixed(2) + ' kWh/día</b>. Los indicadores se actualizan en tiempo real.';
         },
         chips: [
             { t: 'Abrir estadísticas', ir: 'estadisticas' },
@@ -1941,8 +1940,8 @@ var TURY_TEMAS_ADMIN = {
         ctaIr: 'estadisticas'
     },
     folios: {
-        titulo: 'Folios y comprobantes',
-        texto: 'Cada caso lleva un folio único con formato SFV-AÑO-NNNN. Desde el detalle puedes emitir el PDF técnico o el comprobante para el cliente. El estado y la observación quedan registrados en el caso.',
+        titulo: 'Trazabilidad y folios',
+        texto: 'Cada expediente posee un identificador único con formato SFV-AÑO-NNNN. Desde el detalle es posible generar el informe técnico o el comprobante de solicitud; el estado y el dictamen quedan almacenados en el historial del caso.',
         chips: [
             { t: 'Ir a proyectos', ir: 'proyectos' },
             { t: 'Volver', k: 'inicio' }
@@ -2158,3 +2157,102 @@ window.cerrarBienvenida = cerrarBienvenida;
 window.abrirMascotaPortal = abrirMascotaPortal;
 window.cerrarMascotaPortal = cerrarMascotaPortal;
 window.alternarMascotaPortal = alternarMascotaPortal;
+
+/* ============ INTEGRACIÓN TURY IA (PYTHON FASTAPI) ============ */
+var AI_API_URL = 'http://127.0.0.1:8000/api/chat';
+
+function agregarMsgChat(texto, tipo) {
+    var box = document.getElementById('mg-chat');
+    if (!box) return null;
+    var d = document.createElement('div');
+    d.className = 'mg-msg ' + (tipo || 'bot');
+    d.textContent = texto;
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+    return d;
+}
+
+function resumenAdminParaIA() {
+    if (!esAdmin || !Array.isArray(cacheProyectos)) return null;
+    var pend = cacheProyectos.filter(function (p) { return p.estado === 'pendiente'; }).length;
+    var apro = cacheProyectos.filter(function (p) { return p.estado === 'aprobado'; }).length;
+    var rech = cacheProyectos.filter(function (p) { return p.estado === 'rechazado'; }).length;
+    var kwh = cacheProyectos.reduce(function (a, p) { return a + ((p.totales && p.totales.energiaDiariaKWh) || 0); }, 0);
+    return {
+        total: cacheProyectos.length,
+        pendientes: pend,
+        aprobados: apro,
+        rechazados: rech,
+        kwhDiaTotal: Number(kwh.toFixed(2))
+    };
+}
+
+async function enviarChatIA() {
+    var input = document.getElementById('mg-input');
+    var btn = document.getElementById('mg-send');
+    if (!input || !btn) return;
+    var mensaje = input.value.trim();
+    if (!mensaje) return;
+
+    clearTimeout(TURY.timer);
+    agregarMsgChat(mensaje, 'user');
+    input.value = '';
+    btn.disabled = true;
+    var pensando = agregarMsgChat('Pensando…', 'bot');
+
+    try {
+        var r = await fetch(AI_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mensaje: mensaje,
+                modo_admin: !!esAdmin,
+                proyecto: estado.proyecto || {},
+                cargas: estado.cargas || [],
+                resumen_admin: resumenAdminParaIA()
+            })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var data = await r.json();
+        if (pensando) pensando.remove();
+
+        agregarMsgChat(data.respuesta || 'Listo.', 'bot');
+
+        if (data.navegar_a && typeof tab === 'function') {
+         var destino = String(data.navegar_a).trim().toLowerCase();
+         var permitidas = esAdmin
+             ? ['panel', 'proyectos', 'estadisticas']
+             : ['panel', 'proyecto', 'calculadora', 'mis', 'archivo'];
+         if (permitidas.indexOf(destino) !== -1) {
+             tab(destino);
+             agregarMsgChat('↪ Te llevé a ' + destino, 'sys');
+         }
+     }
+
+        if (!esAdmin && Array.isArray(data.agregar_cargas) && data.agregar_cargas.length > 0) {
+            data.agregar_cargas.forEach(function (eq) {
+                estado.cargas.push({
+                    cat: eq.cat || 'otro',
+                    nombre: eq.nombre || 'Equipo',
+                    cant: Math.max(1, Number(eq.cant) || 1),
+                    pot: Math.max(1, Number(eq.pot) || 100),
+                    horas: Math.min(24, Math.max(1, Number(eq.horas) || 2)),
+                    dias: Math.min(7, Math.max(1, Number(eq.dias) || 7))
+                });
+            });
+            renderCargas();
+            autoGuardar();
+            actualizarResumenArchivo();
+            renderDashboard();
+            agregarMsgChat('✓ Agregué ' + data.agregar_cargas.length + ' equipo(s) a tu calculadora', 'sys');
+            mostrarToast('Tury agregó ' + data.agregar_cargas.length + ' equipo(s)');
+        }
+    } catch (e) {
+        if (pensando) pensando.remove();
+        agregarMsgChat('No pude conectar con el servidor IA. Verifica que uvicorn siga encendido.', 'bot');
+    } finally {
+        btn.disabled = false;
+        clearTimeout(TURY.timer);
+    }
+}
+window.enviarChatIA = enviarChatIA;

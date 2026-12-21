@@ -1274,3 +1274,53 @@ body.cargando{overflow:hidden}
   .sp-logo-grande,.sp-centro,.sp-banda{animation:none}
 }
 @media print{.splash{display:none}}
+
+/* ============ CHAT IA EN TURY ============ */
+.mascota-globo{width:340px;max-width:90vw}
+.mg-chat{
+  display:flex;flex-direction:column;gap:6px;
+  max-height:190px;overflow-y:auto;margin-top:10px;padding-right:2px;
+}
+.mg-chat:empty{display:none}
+.mg-msg{
+  padding:8px 10px;border-radius:10px;font-size:.78rem;line-height:1.4;
+  word-wrap:break-word;
+}
+.mg-msg.user{
+  align-self:flex-end;background:var(--navy);color:#fff;
+  border-bottom-right-radius:3px;max-width:88%;
+}
+.mg-msg.bot{
+  align-self:flex-start;background:var(--teal-l);color:var(--deep);
+  border:1px solid rgba(9,176,172,.35);border-bottom-left-radius:3px;max-width:92%;
+}
+.mg-msg.sys{
+  align-self:center;background:#F2F6F9;color:var(--teal-d);
+  font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:20px;
+}
+.mg-form{display:flex;gap:6px;margin-top:10px}
+.mg-form input{
+  flex:1;padding:8px 10px;font-size:.78rem;border-radius:9px;
+  border:1px solid var(--line-2);background:#fff;
+}
+.mg-form button{
+  width:34px;flex-shrink:0;border:0;border-radius:9px;cursor:pointer;
+  background:var(--teal);color:#fff;font-size:.85rem;font-weight:800;
+}
+.mg-form button:hover{background:var(--teal-d)}
+.mg-form button[disabled]{opacity:.5;cursor:not-allowed}
+
+/* ============ BARRA DE ACCIÓN DEL PANEL ============ */
+.panel-acciones{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  flex-wrap:wrap;margin-bottom:16px;
+}
+.pa-sub{flex:1;min-width:200px}
+
+/* ============ ETIQUETA LARGA DEL MENÚ ============ */
+.nav-item.nav-long{white-space:normal;line-height:1.25;align-items:flex-start}
+.nav-item.nav-long svg{margin-top:1px}
+.nav-item.nav-long span{font-size:.79rem}
+@media(max-width:820px){
+  .nav-item.nav-long span{font-size:.84rem}
+}

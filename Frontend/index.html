@@ -9,7 +9,7 @@
 <link rel="preload" as="image" href="assets/mascota-fundelec.png" fetchpriority="high">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 
@@ -141,7 +141,7 @@
                 <li>Catálogo guiado de equipos del inmueble</li>
                 <li>Envío directo al equipo técnico de Fundelec</li>
             </ul>
-            <span class="auth-version">v40.0 · Fundelec</span>
+            <span class="auth-version">v41.0 · Fundelec</span>
         </div>
     </div>
 
@@ -241,9 +241,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
                 <span>Panel</span>
             </button>
-            <button type="button" class="nav-item cliente-only" data-tab="proyecto" onclick="tab('proyecto', this)" title="Proyecto">
+            <button type="button" class="nav-item cliente-only nav-long" data-tab="proyecto" onclick="tab('proyecto', this)" title="Ingresar Datos del Usuario">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M9 11h6M9 15h4"/></svg>
-                <span>Proyecto</span>
+                <span>Ingresar Datos del Usuario</span>
             </button>
             <button type="button" class="nav-item cliente-only" data-tab="calculadora" onclick="tab('calculadora', this)" title="Calculadora">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
@@ -318,7 +318,7 @@
                             <h2 id="bw-titulo">Bienvenidos a SFV de Fundelec</h2>
                             <p id="bw-texto">Aquí medimos el consumo real de tu inmueble y calculamos el sistema solar que lo cubre: paneles, baterías e inversor. Son tres pasos y todo queda con folio ante el equipo técnico.</p>
                             <div class="bw-acc">
-                                <button type="button" class="btn btn-primary" onclick="tab('calculadora')">Empezar ahora</button>
+                                <button type="button" class="btn btn-primary" onclick="tab('proyecto')">Empezar ahora</button>
                                 <button type="button" class="btn btn-ghost" onclick="turyAbrir('que_es')">¿Cómo funciona?</button>
                                 <button type="button" class="btn btn-ghost" onclick="tab('mis')">Mis envíos</button>
                             </div>
@@ -328,15 +328,9 @@
 
                     <div id="estado-banner" class="estado-banner" style="display:none"></div>
 
-                    <div class="hero">
-                        <div>
-                            <p class="eyebrow">Resumen operativo</p>
-                            <h2 id="d-hello">Tu proyecto</h2>
-                            <p class="muted" id="d-sub">Arma el levantamiento en tres pasos y envíalo al equipo técnico.</p>
-                        </div>
-                        <div class="hero-actions">
-                            <button type="button" class="btn btn-ghost" onclick="tab('proyecto')">Ingresar Datos del proyecto</button>
-                        </div>
+                    <div class="panel-acciones">
+                        <p class="muted pa-sub" id="d-sub">Arma el levantamiento en tres pasos y envíalo al equipo técnico.</p>
+                        <button type="button" class="btn btn-primary" onclick="tab('proyecto')">Ingresar Datos del Usuario</button>
                     </div>
 
                     <div class="kpi-grid">
@@ -359,11 +353,6 @@
                             <span class="kpi-label">Energía mensual</span>
                             <strong class="kpi-value teal" id="d-mensual">0.00 kWh</strong>
                             <span class="kpi-foot">proyección 30 días</span>
-                        </div>
-                        <div class="kpi">
-                            <span class="kpi-label">Costo estimado</span>
-                            <strong class="kpi-value deep" id="d-costo">$0.00</strong>
-                            <span class="kpi-foot">mensual · tarifa aplicada</span>
                         </div>
                     </div>
 
@@ -932,6 +921,11 @@
             <h4 class="mg-title" id="mg-title">Asistente</h4>
             <p id="mascota-txt">Te explico qué hace SFV y te llevo paso a paso.</p>
             <div class="mg-chips" id="mg-chips"></div>
+            <div class="mg-chat" id="mg-chat"></div>
+          <form class="mg-form" onsubmit="event.preventDefault(); enviarChatIA();">
+              <input type="text" id="mg-input" placeholder="Pregúntame o describe tus equipos…" autocomplete="off" onfocus="clearTimeout(TURY.timer)">
+              <button type="submit" id="mg-send" aria-label="Enviar">➤</button>
+          </form>
             <div class="mg-foot">
                 <button type="button" class="mg-volver" id="mg-volver" onclick="turyPintar('inicio')">◀ Volver</button>
                 <button type="button" class="mg-cta" onclick="turyCta()" id="mascota-cta">Empezar</button>
@@ -1032,6 +1026,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
-<script src="script.js?v=48"></script>
+<script src="script.js?v=50"></script>
 </body>
 </html>
