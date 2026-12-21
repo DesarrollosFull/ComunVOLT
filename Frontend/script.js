@@ -2159,7 +2159,7 @@ window.cerrarMascotaPortal = cerrarMascotaPortal;
 window.alternarMascotaPortal = alternarMascotaPortal;
 
 /* ============ INTEGRACIÓN TURY IA (PYTHON FASTAPI) ============ */
-var AI_API_URL = 'http://127.0.0.1:8000/api/chat';
+var AI_API_URL = 'https://comunivolt.onrender.com/api/chat';
 
 function agregarMsgChat(texto, tipo) {
     var box = document.getElementById('mg-chat');
