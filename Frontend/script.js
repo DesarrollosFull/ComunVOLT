@@ -1,4 +1,4 @@
-/* SFV Cliente · v48 · Firestore */
+/* SFV Cliente · v49 · Firestore */
 var CONFIG = { ESTADO_KEY: 'sfv_estado_v45' };
 
 var guardadoTimer = null;
@@ -1592,7 +1592,7 @@ function descargar() {
     sincronizarPaso1(false);
     var fecha = new Date().toISOString();
     var archivo = {
-        meta: { app: 'SFV Cliente', version: 'v48.0', fecha: fecha },
+        meta: { app: 'SFV Cliente', version: 'v49.0', fecha: fecha },
         proyecto: Object.assign({}, estado.proyecto, { fechaModificacion: fecha }),
         cargas: JSON.parse(JSON.stringify(estado.cargas)),
         totales: { numEquipos: estado.cargas.length, potenciaTotalW: calcularPotenciaTotal(), energiaDiariaKWh: calcularEnergiaDiaria() }
@@ -2159,7 +2159,7 @@ window.cerrarMascotaPortal = cerrarMascotaPortal;
 window.alternarMascotaPortal = alternarMascotaPortal;
 
 /* ============ INTEGRACIÓN TURY IA (PYTHON FASTAPI) ============ */
-var AI_API_URL = 'https://comunivolt.onrender.com/api/chat';
+var AI_API_URL = 'https://comunvolt.onrender.com/api/chat';
 
 function agregarMsgChat(texto, tipo) {
     var box = document.getElementById('mg-chat');
