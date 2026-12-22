@@ -1328,9 +1328,7 @@ body.cargando{overflow:hidden}
 /* ============ TURY EN MÓVIL (BOTTOM SHEET) ============ */
 /* Solo aplica en pantallas <= 560px (NO modifica la PC) */
 @media (max-width: 560px) {
-  .deco-solar {
-    display: none;
-  }
+  /* .deco-solar se mantiene visible flotando en móvil */
 
   .mascota.abierta .mascota-globo {
     position: fixed;
@@ -1498,57 +1496,92 @@ body.cargando{overflow:hidden}
   position:absolute;top:10px;right:10px;z-index:4;
 }
 
-/* ============ FORMA DE PANEL INFERIOR SOLO EN MÓVIL (con fondo HUD) ============ */
+/* ============ CHAT CON BOT VISIBLE + X + SOL/PANEL EN MÓVIL ============ */
 @media(max-width:560px){
-  /* Evita que transform/animation en .mascota cree un containing block angosto para position:fixed */
+  /* Sol y panel solar visibles flotando abajo a la izquierda */
+  .deco-solar{
+    display:block !important;
+    left:8px;
+    bottom:18px;
+    width:78px;
+    height:104px;
+    z-index:20;
+    opacity:.92;
+    pointer-events:none;
+  }
+
+  /* Evitar que transform/animation en .mascota recorte position:fixed */
   .mascota{
+    right:12px;
+    bottom:84px;
+    z-index:140;
     animation:none !important;
     transform:none !important;
   }
-  .mascota.abierta{
-    position:fixed;
-    inset:0;
-    left:0;right:0;top:0;bottom:0;
-    width:auto;height:auto;
-    z-index:140;
-    pointer-events:none;
+  .mascota-img{width:76px}
+  .mascota-halo{width:100px;height:100px}
+
+  /* Mantener el bot SIEMPRE visible al abrir el chat */
+  .mascota.abierta .mascota-bot{
+    opacity:1 !important;
+    pointer-events:auto !important;
   }
+
+  /* Globo flotante justo arriba del bot, con colita y SIN pegar del techo */
   .mascota.abierta .mascota-globo{
     position:fixed;
-    left:10px;right:10px;bottom:12px;top:auto;
-    width:calc(100vw - 20px);
-    max-width:calc(100vw - 20px);
-    max-height:78dvh;
-    max-height:78vh;
+    left:auto;
+    right:12px;
+    bottom:176px;
+    top:auto;
+    width:min(334px, calc(100vw - 24px));
+    max-width:calc(100vw - 24px);
+    max-height:min(470px, calc(100vh - 210px));
     z-index:141;
     display:flex;
     flex-direction:column;
-    padding:16px 14px 14px;
-    border-radius:18px;
+    padding:14px 14px 12px;
+    border-radius:16px 16px 6px 16px;
     overflow:hidden;
     pointer-events:auto;
   }
   @supports (height: 1dvh){
     .mascota.abierta .mascota-globo{
-      max-height:78dvh;
+      max-height:min(470px, calc(100dvh - 210px));
     }
   }
-  .mascota.abierta .mascota-globo::after{display:none}
-  .mascota.abierta .mg-tag{
-    align-self:flex-start;
-    margin-right:44px;
-    flex-shrink:0;
+
+  /* Colita del globo apuntando al bot */
+  .mascota.abierta .mascota-globo::after{
+    display:block;
+    right:26px;
+    bottom:-7px;
+    width:13px;
+    height:13px;
+    transform:rotate(45deg);
+    border-radius:0 0 3px 0;
   }
+
+  /* X siempre visible en la esquina superior derecha */
   .mascota.abierta .mg-cerrar{
     position:absolute;
-    top:12px;right:12px;
-    width:34px;height:34px;
-    border-radius:10px;
-    font-size:.9rem;
-    z-index:5;
+    top:10px;
+    right:10px;
+    width:30px;
+    height:30px;
+    border-radius:8px;
+    display:grid;
+    place-items:center;
+    font-size:.85rem;
+    z-index:6;
+  }
+  .mascota.abierta .mg-tag{
+    align-self:flex-start;
+    margin-right:38px;
+    flex-shrink:0;
   }
   .mascota.abierta .mg-title{
-    padding-right:44px;
+    padding-right:38px;
     flex-shrink:0;
   }
   .mascota.abierta #mascota-txt,
@@ -1569,8 +1602,7 @@ body.cargando{overflow:hidden}
   .mascota.abierta .mg-form input{
     min-width:0;
     font-size:16px;
-    padding:10px 12px;
+    padding:9px 11px;
   }
-  .mascota.abierta .mg-form button{width:42px;height:42px}
-  .mascota.abierta .mascota-bot{opacity:0;pointer-events:none}
+  .mascota.abierta .mg-form button{width:40px;height:40px}
 }
