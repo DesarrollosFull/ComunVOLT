@@ -1959,6 +1959,8 @@ function turyPintar(clave) {
     if (!t) return;
     if (!set[clave]) clave = 'inicio';
     TURY.tema = clave;
+    var mEl = document.getElementById('mascota');
+    if (mEl) mEl.classList.remove('chateando');
     var tit = document.getElementById('mg-title');
     var txt = document.getElementById('mascota-txt');
     var chips = document.getElementById('mg-chips');
@@ -1987,7 +1989,10 @@ function abrirMascota(silencioso) {
     if (b) b.setAttribute('aria-expanded', 'true');
     TURY.abierto = true;
     clearTimeout(TURY.timer);
-    TURY.timer = setTimeout(cerrarMascota, 16000);
+    var chatBox = document.getElementById('mg-chat');
+    if (!chatBox || chatBox.children.length === 0) {
+        TURY.timer = setTimeout(cerrarMascota, 16000);
+    }
 }
 
 function cerrarMascota() {
@@ -2159,14 +2164,15 @@ window.cerrarMascotaPortal = cerrarMascotaPortal;
 window.alternarMascotaPortal = alternarMascotaPortal;
 
 /* ============ INTEGRACIÓN TURY IA (PYTHON FASTAPI) ============ */
-var AI_API_URL = 'https://comunvolt.onrender.com/api/chat';
+var AI_API_URL = 'https://comunivolt.onrender.com/api/chat';
 
 function agregarMsgChat(texto, tipo) {
     var box = document.getElementById('mg-chat');
     if (!box) return null;
     var d = document.createElement('div');
     d.className = 'mg-msg ' + (tipo || 'bot');
-    d.textContent = texto;
+    var seguro = escapeHtml(texto).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    d.innerHTML = seguro;
     box.appendChild(d);
     box.scrollTop = box.scrollHeight;
     return d;
@@ -2195,6 +2201,8 @@ async function enviarChatIA() {
     if (!mensaje) return;
 
     clearTimeout(TURY.timer);
+    var mChat = document.getElementById('mascota');
+    if (mChat) mChat.classList.add('chateando');
     agregarMsgChat(mensaje, 'user');
     input.value = '';
     btn.disabled = true;
@@ -2249,7 +2257,7 @@ async function enviarChatIA() {
         }
     } catch (e) {
         if (pensando) pensando.remove();
-        agregarMsgChat('No pude conectar con el servidor IA. Verifica que uvicorn siga encendido.', 'bot');
+        agregarMsgChat('El asistente se está iniciando o no hay conexión en este momento. Intenta de nuevo en unos segundos.', 'bot');
     } finally {
         btn.disabled = false;
         clearTimeout(TURY.timer);
