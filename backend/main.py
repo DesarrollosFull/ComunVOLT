@@ -24,15 +24,19 @@ if not API_KEY:
 MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "25000"))
 
-# .strip() en cada origen: evita que un espacio invisible rompa el CORS.
-ORIGENES = [
-    o.strip()
-    for o in os.getenv(
-        "CORS_ORIGINS",
-        "http://127.0.0.1:5500,http://localhost:5500,https://desarrollosfull.github.io",
-    ).split(",")
+# Siempre permite Live Server y producción; suma cualquier origen extra de CORS_ORIGINS
+# y limpia espacios y barras finales (/) para que coincida exacto con el header Origin.
+_ORIGENES_BASE = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://desarrollosfull.github.io",
+]
+_origenes_env = [
+    o.strip().rstrip("/")
+    for o in os.getenv("CORS_ORIGINS", "").split(",")
     if o.strip()
 ]
+ORIGENES = list(dict.fromkeys(_ORIGENES_BASE + _origenes_env))
 
 RATE_MAX = int(os.getenv("RATE_MAX", "20"))
 RATE_VENTANA = int(os.getenv("RATE_VENTANA", "60"))
@@ -62,9 +66,9 @@ app = FastAPI(title="Asistente IA · SFV Fundelec")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ORIGENES,
-    allow_credentials=True,
-    allow_methods=["POST", "GET", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
     max_age=600,
 )
 
