@@ -1324,3 +1324,206 @@ body.cargando{overflow:hidden}
 @media(max-width:820px){
   .nav-item.nav-long span{font-size:.84rem}
 }
+
+/* ============ TURY EN MÓVIL (BOTTOM SHEET) ============ */
+/* Solo aplica en pantallas <= 560px (NO modifica la PC) */
+@media (max-width: 560px) {
+  .deco-solar {
+    display: none;
+  }
+
+  .mascota.abierta .mascota-globo {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+    top: auto;
+    width: auto;
+    max-width: none;
+    max-height: 78dvh;
+    z-index: 140;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 14px 14px;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0, 20, 40, 0.35);
+    overflow: hidden;
+  }
+
+  .mascota.abierta .mascota-globo::after {
+    display: none;
+  }
+
+  .mascota.abierta .mg-cerrar {
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    z-index: 2;
+  }
+
+  .mascota.abierta .mg-title {
+    padding-right: 40px;
+  }
+
+  .mascota.abierta .mg-chat {
+    flex: 1 1 auto;
+    min-height: 80px;
+    max-height: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 8px;
+    padding: 4px 2px 6px 0;
+  }
+
+  .mascota.abierta.chateando #mascota-txt,
+  .mascota.abierta.chateando .mg-chips {
+    display: none;
+  }
+
+  .mascota.abierta .mg-form input {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+
+  .mascota.abierta .mg-form button {
+    width: 42px;
+    height: 42px;
+  }
+
+  .mascota.abierta .mascota-bot {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mascota {
+    right: 12px;
+    bottom: 86px;
+  }
+
+  .mascota-img {
+    width: 74px;
+  }
+
+  .mascota-halo {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+/* ============================================================
+   FONDO HUD · PALETA DEL SISTEMA (teal / deep / navy)
+   ============================================================ */
+.mascota-globo{
+  color:#DCEEF3;
+  border-color:rgba(9,176,172,.35);
+  box-shadow:0 22px 54px rgba(0,12,22,.6), inset 0 0 30px rgba(9,176,172,.12);
+  background-color:#01182A;
+  background-image:
+    /* esquinas HUD */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%237FE9E5' stroke-width='.7' stroke-opacity='.55'%3E%3Cpath d='M2 14V2h12'/%3E%3Cpath d='M86 2h12v12'/%3E%3Cpath d='M2 86v12h12'/%3E%3Cpath d='M86 98h12V86'/%3E%3C/g%3E%3C/svg%3E"),
+    /* matriz de puntos */
+    radial-gradient(circle,rgba(9,176,172,.45) 1px,transparent 1.6px),
+    /* retícula diagonal */
+    repeating-linear-gradient(45deg,rgba(9,176,172,.10) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(135deg,rgba(9,176,172,.07) 0 1px,transparent 1px 26px),
+    /* scanlines */
+    repeating-linear-gradient(0deg,rgba(228,247,246,.03) 0 1px,transparent 1px 3px),
+    /* base */
+    linear-gradient(155deg,#01405F 0%,var(--deep-2) 45%,#001A2E 72%,#1B2450 100%);
+  background-size:100% 100%,26px 26px,auto,auto,auto,100% 100%;
+  background-position:0 0,0 0,0 0,0 0,0 0,0 0;
+  background-repeat:no-repeat,repeat,repeat,repeat,repeat,no-repeat;
+}
+
+/* barrido + radar */
+.mascota-globo::before{
+  content:"";
+  position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+  mix-blend-mode:screen;
+  background-image:
+    linear-gradient(180deg,transparent 44%,rgba(228,247,246,.30) 50%,transparent 56%),
+    repeating-radial-gradient(circle at 100% 100%,rgba(127,233,229,.30) 0 1px,transparent 1px 24px);
+  background-size:100% 16%,40% 40%;
+  background-position:0 -20%,right bottom;
+  background-repeat:no-repeat,repeat;
+  animation:barrido 6s linear infinite, radar 4.2s ease-out infinite, atenuar 4.2s ease-out infinite;
+}
+
+@keyframes barrido{
+  0%{background-position:0 -20%,right bottom}
+  100%{background-position:0 120%,right bottom}
+}
+@keyframes radar{
+  0%{background-size:100% 16%,38% 38%}
+  100%{background-size:100% 16%,280% 280%}
+}
+@keyframes atenuar{0%{opacity:1}100%{opacity:.25}}
+
+/* cola del globo */
+.mascota-globo::after{
+  background:#02202F;
+  border-right-color:rgba(9,176,172,.35);
+  border-bottom-color:rgba(9,176,172,.35);
+  z-index:3;
+}
+
+.mascota-globo > *:not(.mg-cerrar){position:relative;z-index:2}
+
+/* acentos de la interfaz en la misma escala */
+.mascota-globo .mg-tag{
+  color:#8CF0EA;background:rgba(9,176,172,.18);border-color:rgba(9,176,172,.45);
+}
+.mascota-globo .mg-title{color:#EAF7FB}
+#mascota-txt{color:rgba(220,238,243,.86)}
+#mascota-txt b{color:#7FE9E5}
+.mg-chip:hover{background:rgba(9,176,172,.28);border-color:rgba(9,176,172,.7);color:#fff}
+.mg-chip-go{background:rgba(9,176,172,.22);border-color:rgba(9,176,172,.55);color:#9FF3EE}
+.mg-msg.user{background:var(--teal);color:#fff}
+.mg-msg.bot{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:#EAF6FB}
+.mg-msg.sys{background:rgba(9,176,172,.20);color:#9FF3EE}
+.mg-cta,.mg-form button{background:var(--teal);color:#fff}
+.mg-form input:focus{border-color:rgba(9,176,172,.7)}
+.mg-cerrar{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);color:#DCEEF3}
+
+@media(prefers-reduced-motion:reduce){
+  .mascota-globo::before{animation:none}
+}
+
+
+/* Mantener la X siempre fija en la esquina superior derecha */
+.mascota-globo .mg-cerrar{
+  position:absolute;top:10px;right:10px;z-index:4;
+}
+
+/* ============ FORMA DE PANEL INFERIOR SOLO EN MÓVIL (con fondo HUD) ============ */
+@media(max-width:560px){
+  .mascota.abierta .mascota-globo{
+    position:fixed;
+    left:10px;right:10px;bottom:12px;top:auto;
+    width:auto;max-width:none;max-height:78dvh;
+    z-index:140;
+    display:flex;flex-direction:column;
+    padding:16px 14px 14px;
+    border-radius:18px;
+    overflow:hidden;
+  }
+  .mascota.abierta .mascota-globo::after{display:none}
+  .mascota.abierta .mg-tag{align-self:flex-start}
+  .mascota.abierta .mg-cerrar{
+    top:12px;right:12px;width:34px;height:34px;
+    border-radius:10px;font-size:.9rem;
+  }
+  .mascota.abierta .mg-title{padding-right:42px}
+  .mascota.abierta .mg-chat{
+    flex:1 1 auto;min-height:80px;max-height:none;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .mascota.abierta.chateando #mascota-txt,
+  .mascota.abierta.chateando .mg-chips{display:none}
+  .mascota.abierta .mg-form input{font-size:16px;padding:10px 12px}
+  .mascota.abierta .mg-form button{width:42px;height:42px}
+  .mascota.abierta .mascota-bot{opacity:0;pointer-events:none}
+}
