@@ -1500,30 +1500,77 @@ body.cargando{overflow:hidden}
 
 /* ============ FORMA DE PANEL INFERIOR SOLO EN MÓVIL (con fondo HUD) ============ */
 @media(max-width:560px){
+  /* Evita que transform/animation en .mascota cree un containing block angosto para position:fixed */
+  .mascota{
+    animation:none !important;
+    transform:none !important;
+  }
+  .mascota.abierta{
+    position:fixed;
+    inset:0;
+    left:0;right:0;top:0;bottom:0;
+    width:auto;height:auto;
+    z-index:140;
+    pointer-events:none;
+  }
   .mascota.abierta .mascota-globo{
     position:fixed;
     left:10px;right:10px;bottom:12px;top:auto;
-    width:auto;max-width:none;max-height:78dvh;
-    z-index:140;
-    display:flex;flex-direction:column;
+    width:calc(100vw - 20px);
+    max-width:calc(100vw - 20px);
+    max-height:78dvh;
+    max-height:78vh;
+    z-index:141;
+    display:flex;
+    flex-direction:column;
     padding:16px 14px 14px;
     border-radius:18px;
     overflow:hidden;
+    pointer-events:auto;
+  }
+  @supports (height: 1dvh){
+    .mascota.abierta .mascota-globo{
+      max-height:78dvh;
+    }
   }
   .mascota.abierta .mascota-globo::after{display:none}
-  .mascota.abierta .mg-tag{align-self:flex-start}
-  .mascota.abierta .mg-cerrar{
-    top:12px;right:12px;width:34px;height:34px;
-    border-radius:10px;font-size:.9rem;
+  .mascota.abierta .mg-tag{
+    align-self:flex-start;
+    margin-right:44px;
+    flex-shrink:0;
   }
-  .mascota.abierta .mg-title{padding-right:42px}
+  .mascota.abierta .mg-cerrar{
+    position:absolute;
+    top:12px;right:12px;
+    width:34px;height:34px;
+    border-radius:10px;
+    font-size:.9rem;
+    z-index:5;
+  }
+  .mascota.abierta .mg-title{
+    padding-right:44px;
+    flex-shrink:0;
+  }
+  .mascota.abierta #mascota-txt,
+  .mascota.abierta .mg-chips,
+  .mascota.abierta .mg-form,
+  .mascota.abierta .mg-foot{
+    flex-shrink:0;
+  }
   .mascota.abierta .mg-chat{
-    flex:1 1 auto;min-height:80px;max-height:none;
-    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    flex:1 1 auto;
+    min-height:0;
+    max-height:none;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
   }
   .mascota.abierta.chateando #mascota-txt,
   .mascota.abierta.chateando .mg-chips{display:none}
-  .mascota.abierta .mg-form input{font-size:16px;padding:10px 12px}
+  .mascota.abierta .mg-form input{
+    min-width:0;
+    font-size:16px;
+    padding:10px 12px;
+  }
   .mascota.abierta .mg-form button{width:42px;height:42px}
   .mascota.abierta .mascota-bot{opacity:0;pointer-events:none}
 }
