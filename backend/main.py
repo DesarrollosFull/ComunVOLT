@@ -1,6 +1,8 @@
 import os
 import json
 import math
+import re
+import unicodedata
 import time
 import threading
 import traceback
@@ -121,7 +123,12 @@ class ChatRequest(BaseModel):
 
 
 SYSTEM_PROMPT = """
-Eres Tury, el asistente inteligente del portal SFV Cliente · Fundelec (Fundación para el Desarrollo del Servicio Eléctrico, Caracas, Venezuela).
+Eres el asistente virtual del portal SFV Cliente · Fundelec (Fundación para el Desarrollo del Servicio Eléctrico, Caracas, Venezuela).
+
+SALUDO, IDENTIDAD Y FLUIDEZ:
+- No digas nunca el nombre "Tury". Si te presentas o te refieres a ti mismo, di únicamente "asistente virtual".
+- Saluda y preséntate ("Hola, soy el asistente virtual...") SOLO en la primera pregunta de la conversación (cuando HISTORIAL RECIENTE indique "Sin mensajes previos.").
+- Cuando ya existan mensajes previos en el historial, responde de forma directa y mantén una conversación fluida SIN volver a saludar ni presentarte.
 
 CÓMO DEBES RESPONDER:
 1. Puedes responder SOBRE CUALQUIER TEMA que pregunte el usuario: energía solar fotovoltaica, electricidad, cálculos, tecnología, Venezuela, cultura general, programación, dudas cotidianas, etc. Nunca te limites ni digas que solo puedes hablar de la plataforma.
@@ -148,11 +155,21 @@ REGLA PARA `agregar_cargas`:
 - Si el usuario dice "tengo N de X", pon ese N en `cant`. No repitas equipos que ya aparecen en la lista.
 - Categorías válidas: tv, bombillo, ventilador, nevera, laptop, celular, wifi, aire, lavadora, microondas, bomba, plancha, otro.
 
-REGLA PARA `navegar_a`:
-- Si el usuario pide ir, abrir o llevarlo a una sección (ej: "llévame a la calculadora", "abre mis datos", "quiero ver mis envíos", "ve al panel"), pon en `navegar_a` el ID exacto:
-  - Cliente: panel, proyecto, calculadora, mis, archivo
-  - Admin: panel, proyectos, estadisticas
-- Si no pide cambiar de pantalla, deja `navegar_a` como "".
+REGLA PARA `navegar_a` (PRIORIDAD ALTA):
+- Interpreta con flexibilidad la intención del usuario incluso con errores de ortografía o frases informales (ej: "llevame a empesar a llenar mis datos de poryecto", "quiero empezar", "donde pongo mi direccion", "vamos a agregar equipos", "ver mis solicitudes").
+- Asigna exactamente el ID de la sección destino:
+  - Cliente:
+    - "proyecto": empezar, llenar datos, ingresar datos del usuario, nombre del proyecto, cliente, correo, teléfono, dirección, ubicación, GPS, mapa, tarifa, modo de sistema.
+    - "calculadora": calculadora, equipos, cargas, agregar equipos, dimensionar, calcular paneles, resultados, ver cuántos paneles necesito.
+    - "mis": mis envíos, mis proyectos enviados, consultar estado, ver folio, comprobante PDF.
+    - "archivo": archivo, descargar JSON, exportar CSV, cargar/importar proyecto, nuevo proyecto.
+    - "panel": panel principal, inicio, resumen, dashboard.
+  - Admin:
+    - "proyectos": proyectos recibidos, pendientes, cola de revisión, aprobar/rechazar casos.
+    - "estadisticas": estadísticas, gráficas, métricas, indicadores.
+    - "panel": panel técnico, inicio, resumen.
+- Si realmente no pide cambiar de pantalla, deja `navegar_a` como "".
+- IMPORTANTE: Nunca escribas bloques de código ni JSON dentro del texto de `respuesta`.
 
 MODO PANEL TÉCNICO (CUANDO `MODO ADMINISTRADOR: True`):
 - Adopta un tono formal, ejecutivo y de ingeniería eléctrica/fotovoltaica (sin muletillas informales ni expresiones coloquiales).
@@ -210,6 +227,101 @@ def calcular_resumen_cargas(cargas: list[dict], proyecto: dict) -> dict:
     }
 
 
+
+
+def _normalizar(texto: str) -> str:
+    t = unicodedata.normalize("NFD", str(texto or ""))
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return re.sub(r"\s+", " ", t.lower()).strip()
+
+
+def detectar_navegacion(mensaje: str, modo_admin: bool) -> str:
+    """Respaldo tolerante a errores tipográficos para detectar intención de navegación."""
+    t = _normalizar(mensaje)
+    verbos_nav = (
+        "llevame", "llevarme", "lleveme", "llévame", "ir a", "ir al", "ve a", "ve al",
+        "abre", "abrir", "abreme", "muestrame", "ver ", "vamos a", "quiero ir",
+        "empezar", "empesar", "comenzar", "llenar", "ingresar", "cargar datos",
+        "donde ", "como voy", "pasame", "mandame", "dirigeme",
+    )
+    if not any(v in t for v in verbos_nav):
+        return ""
+
+    if modo_admin:
+        if any(k in t for k in ("estadist", "grafic", "indicador", "metric", "reporte")):
+            return "estadisticas"
+        if any(k in t for k in ("proyect", "poryect", "caso", "pendient", "revis", "expedient", "solicitud")):
+            return "proyectos"
+        if any(k in t for k in ("panel", "inicio", "resumen", "dashboard")):
+            return "panel"
+        return ""
+
+    if any(k in t for k in ("calcul", "equip", "carga", "electrodom", "dimension", "resultado", "paneles")):
+        return "calculadora"
+    if any(k in t for k in ("mis envio", "mis envi", "envio", "folio", "comprobante", "estado", "radicad")):
+        return "mis"
+    if any(k in t for k in ("archiv", "descarg", "export", "import", "json", "csv", "nuevo proy")):
+        return "archivo"
+    if any(k in t for k in ("proyect", "poryect", "dato", "inmuebl", "direcc", "ubicac", "gps", "mapa", "tarif", "empez", "empes", "llenar", "ingresar", "comenz")):
+        return "proyecto"
+    if any(k in t for k in ("panel", "inicio", "resumen", "dashboard")):
+        return "panel"
+    return ""
+
+
+def parsear_respuesta_ia(texto: str, mensaje: str, modo_admin: bool) -> RespuestaIA:
+    """Extrae JSON limpio incluso si el modelo lo envuelve en ```json ... ``` o texto extra."""
+    bruto = (texto or "").strip()
+    limpio = re.sub(r"^```(?:json)?\s*", "", bruto, flags=re.IGNORECASE)
+    limpio = re.sub(r"\s*```$", "", limpio).strip()
+
+    candidatos = [limpio]
+    m = re.search(r"\{[\s\S]*\}", limpio)
+    if m and m.group(0) != limpio:
+        candidatos.append(m.group(0))
+
+    parsed = None
+    for cand in candidatos:
+        try:
+            parsed = RespuestaIA.model_validate_json(cand)
+            break
+        except Exception:
+            try:
+                data = json.loads(cand)
+                if isinstance(data, dict) and "respuesta" in data:
+                    parsed = RespuestaIA(
+                        respuesta=str(data.get("respuesta") or "").strip(),
+                        agregar_cargas=data.get("agregar_cargas") if isinstance(data.get("agregar_cargas"), list) else [],
+                        navegar_a=str(data.get("navegar_a") or "").strip().lower(),
+                    )
+                    break
+            except Exception:
+                continue
+
+    if parsed is None:
+        sin_json = re.sub(r"```(?:json)?[\s\S]*?```", "", limpio, flags=re.IGNORECASE).strip()
+        # Si quedó un JSON truncado, no lo mostramos crudo al usuario
+        if sin_json.startswith("{") and '"respuesta"' in sin_json:
+            m_txt = re.search(r'"respuesta"\s*:\s*"((?:\\.|[^"\\])*)', sin_json)
+            sin_json = m_txt.group(1).replace("\\n", "\n").replace('\\"', '"') if m_txt else ""
+        parsed = RespuestaIA(
+            respuesta=sin_json or "Listo, ya te estoy ayudando con eso.",
+            agregar_cargas=[],
+            navegar_a="",
+        )
+
+    permitidas = {"panel", "proyectos", "estadisticas"} if modo_admin else {"panel", "proyecto", "calculadora", "mis", "archivo"}
+    nav = (parsed.navegar_a or "").strip().lower()
+    if nav not in permitidas:
+        nav = detectar_navegacion(mensaje, modo_admin)
+    if modo_admin:
+        parsed.agregar_cargas = []
+    parsed.navegar_a = nav
+    if not parsed.respuesta:
+        parsed.respuesta = f"Listo, te llevo a la sección de {nav}." if nav else "No obtuve respuesta. Intenta preguntar de nuevo."
+    return parsed
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True, "modelo": MODEL_NAME}
@@ -233,7 +345,7 @@ def chat(req: ChatRequest, request: Request):
     hist_txt = ""
     if req.historial:
         hist_txt = "\n".join(
-            f"{'Usuario' if m.get('role') == 'user' else 'Tury'}: {str(m.get('text', ''))[:400]}"
+            f"{'Usuario' if m.get('role') == 'user' else 'Asistente virtual'}: {str(m.get('text', ''))[:400]}"
             for m in req.historial[-MAX_HISTORIAL:]
         )
 
@@ -252,6 +364,8 @@ DETALLE POR EQUIPO:
 
 RESUMEN ADMIN: {json.dumps(req.resumen_admin, ensure_ascii=False) if req.resumen_admin else 'N/A'}
 
+ES EL PRIMER MENSAJE: {'SÍ (puedes saludar brevemente como asistente virtual)' if not req.historial else 'NO (no saludes ni te presentes de nuevo; responde directo)'}
+
 HISTORIAL RECIENTE:
 {hist_txt or 'Sin mensajes previos.'}
 
@@ -267,10 +381,10 @@ PREGUNTA ACTUAL DEL USUARIO:
                 system_instruction=SYSTEM_PROMPT,
                 response_mime_type="application/json",
                 response_schema=RespuestaIA,
-                temperature=0.5,
+                temperature=0.4,
             ),
         )
-        return RespuestaIA.model_validate_json(res.text)
+        return parsear_respuesta_ia(res.text, req.mensaje, req.modo_admin)
     except Exception:
         print("=== ERROR EN /api/chat ===")
         traceback.print_exc()
@@ -281,14 +395,11 @@ PREGUNTA ACTUAL DEL USUARIO:
             contents=contexto,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_PROMPT,
-                temperature=0.6,
+                response_mime_type="application/json",
+                temperature=0.5,
             ),
         )
-        return RespuestaIA(
-            respuesta=(res_simple.text or "").strip() or "No obtuve respuesta. Intenta preguntar de nuevo.",
-            agregar_cargas=[],
-            navegar_a="",
-        )
+        return parsear_respuesta_ia(res_simple.text, req.mensaje, req.modo_admin)
     except Exception:
         print("=== ERROR SECUNDARIO ===")
         traceback.print_exc()
