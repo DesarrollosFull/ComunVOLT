@@ -305,6 +305,7 @@ function limpiarTodo() {
     cacheProyectos = [];
     ultimoFolio = null;
     enviando = false;
+    if (typeof chatHistorialIA !== 'undefined') chatHistorialIA = [];
     detalleActual = null;
     if (fbUnsubMios) { try { fbUnsubMios(); } catch (e) {} fbUnsubMios = null; }
     if (fbUnsubAdmin) { try { fbUnsubAdmin(); } catch (e) {} fbUnsubAdmin = null; }
@@ -2163,8 +2164,9 @@ window.abrirMascotaPortal = abrirMascotaPortal;
 window.cerrarMascotaPortal = cerrarMascotaPortal;
 window.alternarMascotaPortal = alternarMascotaPortal;
 
-/* ============ INTEGRACIÓN TURY IA (PYTHON FASTAPI) ============ */
+/* ============ INTEGRACIÓN ASISTENTE VIRTUAL IA (PYTHON FASTAPI) ============ */
 var AI_API_URL = 'https://comunvolt.onrender.com/api/chat';
+var chatHistorialIA = [];
 
 function agregarMsgChat(texto, tipo) {
     var box = document.getElementById('mg-chat');
@@ -2175,6 +2177,45 @@ function agregarMsgChat(texto, tipo) {
     d.innerHTML = seguro;
     box.appendChild(d);
     box.scrollTop = box.scrollHeight;
+    return d;
+}
+
+function agregarTypingChat() {
+    var box = document.getElementById('mg-chat');
+    if (!box) return null;
+    var d = document.createElement('div');
+    d.className = 'mg-msg bot mg-typing';
+    d.setAttribute('aria-label', 'Escribiendo');
+    d.innerHTML = '<span></span><span></span><span></span>';
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+    return d;
+}
+
+function escribirTextoGradual(texto, tipo) {
+    var sinAnim = false;
+    try { sinAnim = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (sinAnim || !texto || texto.length < 4) return agregarMsgChat(texto, tipo);
+
+    var box = document.getElementById('mg-chat');
+    if (!box) return null;
+    var d = document.createElement('div');
+    d.className = 'mg-msg ' + (tipo || 'bot');
+    box.appendChild(d);
+
+    var total = texto.length;
+    var paso = Math.max(2, Math.ceil(total / 55));
+    var idx = 0;
+
+    function tick() {
+        idx = Math.min(total, idx + paso);
+        var parcial = texto.slice(0, idx);
+        var seguro = escapeHtml(parcial).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        d.innerHTML = seguro;
+        box.scrollTop = box.scrollHeight;
+        if (idx < total) setTimeout(tick, 18);
+    }
+    tick();
     return d;
 }
 
@@ -2202,11 +2243,14 @@ async function enviarChatIA() {
 
     clearTimeout(TURY.timer);
     var mChat = document.getElementById('mascota');
-    if (mChat) mChat.classList.add('chateando');
+    if (mChat) {
+        mChat.classList.add('chateando');
+        mChat.classList.add('pensando');
+    }
     agregarMsgChat(mensaje, 'user');
     input.value = '';
     btn.disabled = true;
-    var pensando = agregarMsgChat('Pensando…', 'bot');
+    var pensando = agregarTypingChat();
 
     try {
         var r = await fetch(AI_API_URL, {
@@ -2217,14 +2261,19 @@ async function enviarChatIA() {
                 modo_admin: !!esAdmin,
                 proyecto: estado.proyecto || {},
                 cargas: estado.cargas || [],
-                resumen_admin: resumenAdminParaIA()
+                resumen_admin: resumenAdminParaIA(),
+                historial: chatHistorialIA.slice(-8)
             })
         });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         var data = await r.json();
         if (pensando) pensando.remove();
 
-        agregarMsgChat(data.respuesta || 'Listo.', 'bot');
+        var textoResp = data.respuesta || 'Listo.';
+        escribirTextoGradual(textoResp, 'bot');
+        chatHistorialIA.push({ role: 'user', text: mensaje });
+        chatHistorialIA.push({ role: 'assistant', text: textoResp });
+        if (chatHistorialIA.length > 16) chatHistorialIA = chatHistorialIA.slice(-16);
 
         if (data.navegar_a && typeof tab === 'function') {
          var destino = String(data.navegar_a).trim().toLowerCase();
@@ -2233,7 +2282,16 @@ async function enviarChatIA() {
              : ['panel', 'proyecto', 'calculadora', 'mis', 'archivo'];
          if (permitidas.indexOf(destino) !== -1) {
              tab(destino);
-             agregarMsgChat('↪ Te llevé a ' + destino, 'sys');
+             var nombresSeccion = {
+                 panel: 'Panel',
+                 proyecto: 'Ingresar Datos del Usuario',
+                 calculadora: 'Calculadora',
+                 mis: 'Mis envíos',
+                 archivo: 'Archivo',
+                 proyectos: 'Proyectos',
+                 estadisticas: 'Estadísticas'
+             };
+             agregarMsgChat('↪ Te llevé a ' + (nombresSeccion[destino] || destino), 'sys');
          }
      }
 
@@ -2253,13 +2311,14 @@ async function enviarChatIA() {
             actualizarResumenArchivo();
             renderDashboard();
             agregarMsgChat('✓ Agregué ' + data.agregar_cargas.length + ' equipo(s) a tu calculadora', 'sys');
-            mostrarToast('Tury agregó ' + data.agregar_cargas.length + ' equipo(s)');
+            mostrarToast('El asistente virtual agregó ' + data.agregar_cargas.length + ' equipo(s)');
         }
     } catch (e) {
         if (pensando) pensando.remove();
         agregarMsgChat('El asistente se está iniciando o no hay conexión en este momento. Intenta de nuevo en unos segundos.', 'bot');
     } finally {
         btn.disabled = false;
+        if (mChat) mChat.classList.remove('pensando');
         clearTimeout(TURY.timer);
     }
 }
