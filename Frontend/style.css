@@ -916,20 +916,18 @@ input[type=range]{accent-color:var(--teal);padding:0;height:26px;border:0;backgr
 .mascota-portal .mascota-halo{width:150px;height:150px}
 .mp-globo{
   position:relative;width:282px;margin-bottom:6px;
-  background:rgba(255,255,255,.45);
-  border:1px solid rgba(255,255,255,.65);
-  -webkit-backdrop-filter:blur(16px) saturate(1.2);
-  backdrop-filter:blur(16px) saturate(1.2);
+  background:#fff;
+  border:1px solid var(--line-2);
   border-radius:16px 16px 5px 16px;
-  padding:14px 34px 14px 15px;box-shadow:0 14px 34px rgba(0,44,73,.14);
+  padding:14px 34px 14px 15px;box-shadow:0 14px 34px rgba(0,44,73,.16);
   font-size:.82rem;line-height:1.5;color:var(--text);
   opacity:0;transform:translateY(12px) scale(.95);pointer-events:none;
   transition:opacity .22s,transform .22s;
 }
 .mp-globo::after{
   content:"";position:absolute;right:26px;bottom:-7px;width:13px;height:13px;
-  background:rgba(255,255,255,.55);
-  border-right:1px solid rgba(255,255,255,.65);border-bottom:1px solid rgba(255,255,255,.65);
+  background:#fff;
+  border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);
   transform:rotate(45deg);border-radius:0 0 3px 0;
 }
 .mascota-portal.abierta .mp-globo{opacity:1;transform:none;pointer-events:auto}
@@ -1605,4 +1603,108 @@ body.cargando{overflow:hidden}
     padding:9px 11px;
   }
   .mascota.abierta .mg-form button{width:40px;height:40px}
+}
+
+/* ============ ANIMACIONES EXTRA DEL ASISTENTE ============ */
+.mascota-globo,
+.mp-globo{
+  transition:opacity .26s ease, transform .38s cubic-bezier(.22,1.35,.36,1);
+}
+
+/* Llamada de atención suave cuando el chat está cerrado */
+.mascota:not(.abierta) .mascota-bot{
+  animation:mascotaNudge 6.5s ease-in-out 3.5s infinite;
+}
+@keyframes mascotaNudge{
+  0%,84%,100%{transform:translateY(0)}
+  88%{transform:translateY(-6px)}
+  92%{transform:translateY(0)}
+  95%{transform:translateY(-3px)}
+}
+
+/* Saludo/inclinación al pasar el mouse */
+.mascota-bot:hover .mascota-img{
+  animation:mascotaSaludo .65s ease-in-out;
+}
+.mascota-bot:hover .mascota-halo{
+  opacity:1;
+  filter:brightness(1.18);
+}
+.mascota-bot:active .mascota-halo{
+  transform:translate(-50%,-50%) scale(1.22);
+  opacity:1;
+  transition:transform .14s ease;
+}
+@keyframes mascotaSaludo{
+  0%{transform:translateY(0) rotate(0deg) scale(1)}
+  25%{transform:translateY(-6px) rotate(-8deg) scale(1.04)}
+  55%{transform:translateY(-4px) rotate(7deg) scale(1.04)}
+  80%{transform:translateY(-2px) rotate(-4deg) scale(1.02)}
+  100%{transform:translateY(0) rotate(0deg) scale(1)}
+}
+
+/* Estado "pensando" mientras responde la IA */
+.mascota.pensando .mascota-img{
+  animation:mascotaPensando 1.1s ease-in-out infinite;
+}
+.mascota.pensando .mascota-halo{
+  background:radial-gradient(circle,rgba(9,176,172,.52) 0%,rgba(9,176,172,.18) 54%,rgba(9,176,172,0) 74%);
+  animation:haloPensando .9s ease-in-out infinite;
+}
+@keyframes mascotaPensando{
+  0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}
+  50%{transform:translateY(-7px) rotate(3deg) scale(1.04)}
+}
+@keyframes haloPensando{
+  0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(.92)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1.22)}
+}
+
+/* Indicador de 3 puntitos escribiendo */
+.mg-typing{
+  display:inline-flex !important;
+  align-items:center;
+  gap:5px;
+  padding:10px 13px !important;
+  min-width:54px;
+  justify-content:center;
+}
+.mg-typing span{
+  width:7px;height:7px;border-radius:50%;
+  background:#7FE9E5;
+  opacity:.45;
+  animation:mgDot 1.15s ease-in-out infinite;
+}
+.mg-typing span:nth-child(2){animation-delay:.16s}
+.mg-typing span:nth-child(3){animation-delay:.32s}
+@keyframes mgDot{
+  0%,60%,100%{transform:translateY(0) scale(.9);opacity:.4}
+  30%{transform:translateY(-5px) scale(1.1);opacity:1}
+}
+
+/* Entrada suave de cada mensaje en el chat */
+.mg-msg{
+  animation:msgEntra .28s cubic-bezier(.22,1.25,.36,1) both;
+}
+@keyframes msgEntra{
+  from{opacity:0;transform:translateY(8px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Micro-elevación en chips de sugerencia */
+.mg-chip{
+  transition:transform .16s ease, background .15s ease, border-color .15s ease, color .15s ease;
+}
+.mg-chip:hover{
+  transform:translateY(-1px);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .mascota:not(.abierta) .mascota-bot,
+  .mascota-bot:hover .mascota-img,
+  .mascota.pensando .mascota-img,
+  .mascota.pensando .mascota-halo,
+  .mg-typing span,
+  .mg-msg{animation:none !important}
+  .mascota-globo,.mp-globo,.mg-chip{transition:none !important}
 }
