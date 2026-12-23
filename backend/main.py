@@ -24,6 +24,7 @@ if not API_KEY:
     raise RuntimeError("Falta GEMINI_API_KEY en el entorno")
 
 MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "").strip()
 TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "25000"))
 
 # Siempre permite Live Server y producción; suma cualquier origen extra de CORS_ORIGINS
@@ -103,6 +104,21 @@ class RespuestaIA(BaseModel):
         default="",
         description="Si el usuario pide ir a una sección o panel de la app, usa exactamente uno de estos valores: panel, proyecto, calculadora, mis, archivo, proyectos, estadisticas. Si no pide navegar, deja ''.",
     )
+
+
+class CargaNuevaSchema(BaseModel):
+    cat: str
+    nombre: str
+    cant: int
+    pot: float
+    horas: float
+    dias: int
+
+
+class RespuestaIASchema(BaseModel):
+    respuesta: str
+    agregar_cargas: list[CargaNuevaSchema]
+    navegar_a: str
 
 
 class ChatRequest(BaseModel):
@@ -373,38 +389,53 @@ PREGUNTA ACTUAL DEL USUARIO:
 {req.mensaje}
 """.strip()
 
-    try:
-        res = client.models.generate_content(
-            model=MODEL_NAME,
-            contents=contexto,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                response_mime_type="application/json",
-                response_schema=RespuestaIA,
-                temperature=0.4,
-            ),
-        )
-        return parsear_respuesta_ia(res.text, req.mensaje, req.modo_admin)
-    except Exception:
-        print("=== ERROR EN /api/chat ===")
-        traceback.print_exc()
+    modelos = [MODEL_NAME]
+    if FALLBACK_MODEL and FALLBACK_MODEL != MODEL_NAME:
+        modelos.append(FALLBACK_MODEL)
 
-    try:
-        res_simple = client.models.generate_content(
-            model=MODEL_NAME,
-            contents=contexto,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                response_mime_type="application/json",
-                temperature=0.5,
-            ),
-        )
-        return parsear_respuesta_ia(res_simple.text, req.mensaje, req.modo_admin)
-    except Exception:
-        print("=== ERROR SECUNDARIO ===")
-        traceback.print_exc()
+    ultimo_error = None
+    for idx, modelo in enumerate(modelos):
+        for intento in range(2):
+            try:
+                res = client.models.generate_content(
+                    model=modelo,
+                    contents=contexto,
+                    config=types.GenerateContentConfig(
+                        system_instruction=SYSTEM_PROMPT,
+                        response_mime_type="application/json",
+                        response_schema=RespuestaIASchema,
+                        temperature=0.4,
+                    ),
+                )
+                return parsear_respuesta_ia(res.text, req.mensaje, req.modo_admin)
+            except Exception as exc:
+                ultimo_error = exc
+                print(f"=== ERROR EN /api/chat ({modelo}, intento {intento + 1}) ===")
+                traceback.print_exc()
+                texto_err = str(exc)
+                # Reintento breve solo si es pico temporal (503 / UNAVAILABLE / 429)
+                if intento == 0 and ("503" in texto_err or "UNAVAILABLE" in texto_err or "429" in texto_err):
+                    time.sleep(0.9)
+                    continue
+                break
+
+    # Si hubo pico temporal de demanda (503) o fallo, devolvemos un mensaje claro
+    # y aun así ejecutamos navegación automática si el usuario lo pidió.
+    nav_respaldo = detectar_navegacion(req.mensaje, req.modo_admin)
+    if nav_respaldo:
         return RespuestaIA(
-            respuesta="No pude conectarme con el servicio de IA. Inténtalo de nuevo en unos segundos.",
+            respuesta="El servicio de IA está con alta demanda ahora mismo, pero ya te llevé a la sección que pediste.",
             agregar_cargas=[],
-            navegar_a="",
+            navegar_a=nav_respaldo,
         )
+
+    es_503 = ultimo_error is not None and ("503" in str(ultimo_error) or "UNAVAILABLE" in str(ultimo_error))
+    return RespuestaIA(
+        respuesta=(
+            "El servicio de IA tiene alta demanda en este momento. Intenta de nuevo en unos segundos."
+            if es_503
+            else "No pude conectarme con el servicio de IA. Inténtalo de nuevo en unos segundos."
+        ),
+        agregar_cargas=[],
+        navegar_a="",
+    )
